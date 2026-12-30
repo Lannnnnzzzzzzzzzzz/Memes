@@ -6903,10 +6903,10 @@ onetime@^6.0.0:
   dependencies:
     mimic-fn "^4.0.0"
 
-openapi-client-axios@^7.5.5:
-  version "7.5.5"
-  resolved "https://registry.npmjs.org/openapi-client-axios/-/openapi-client-axios-7.5.5.tgz#4cb2bb7484ff9d1c92d9ff509db235cc35d64f38"
-  integrity sha512-pgCo1z+rxtYmGQXzB+N5DiXvRurTP6JqV+Ao/wtaGUMIIIM+znh3nTztps+FZS8mZgWnDHpdEzL9bWtZuWuvoA==
+openapi-client-axios@^7.9.1:
+  version "7.9.1"
+  resolved "https://registry.yarnpkg.com/openapi-client-axios/-/openapi-client-axios-7.9.1.tgz#8416fa002b98c9b870e5d569a90ca5513f3e3577"
+  integrity sha512-T8BqBwXJvJIV6afVWPV2/WRUe19hf/uBye/8ceuxOCCxPANhFYVbdOKBFJjrdmpm4lKDt3guosAuAVoJXujuCA==
   dependencies:
     bath-es5 "^3.0.3"
     dereference-json-schema "^0.2.1"
