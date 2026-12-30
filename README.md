@@ -1,53 +1,119 @@
-# Memes - ur harness favorite
+# ✨ Memes
 
-Memes adalah harness chat AI serverless dengan fitur:
+[![TypeScript](https://img.shields.io/badge/Language-TypeScript-blue.svg)](https://www.typescriptlang.org/)
+[![Next.js](https://img.shields.io/badge/Framework-Next.js-black.svg)](https://nextjs.org/)
+[![React](https://img.shields.io/badge/React-18.x-61dafb.svg)](https://react.dev/)
+[![Docker](https://img.shields.io/badge/Deployment-Docker-2496ed.svg)](https://www.docker.com/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
-1. **Import /models otomatis** — daftar model diambil dari endpoint
-   OpenAI-compatible yang dikonfigurasi, cache 5 menit, gagal = fallback
-   daftar bawaan. Tidak perlu edit `CUSTOM_MODELS` manual.
-2. **Search web serverless** — toggle 🔍 Search di toolbar chat. Hasil
-   Exa/Tavily disuntikkan sebagai konteks + sumber. Tanpa key, fitur
-   nonaktif rapi (toast pemberitahuan).
-3. **Baca URL** — link di pesan diambil isinya server-side (maks 3 URL,
-   200 KB, 8000 karakter), guard SSRF: hanya http/https publik, IP
-   privat/localhost dan redirect ke privat diblokir.
-4. **Preset "Memes Bebas"** — mask bawaan bahasa Indonesia, system prompt
-   bebas, model mengikuti `DEFAULT_MODEL`/model global.
-5. **Tes koneksi endpoint** — tombol di Pengaturan → OpenAI.
-6. **Multi-endpoint** — simpan beberapa endpoint (nama, baseUrl, apiKey),
-   ganti dari dropdown. Tersimpan lokal di browser saja.
-7. **Riwayat sinkron WebDAV** — bawaan: Pengaturan → Sinkronisasi
-   → WebDAV, isi endpoint/username/password WebDAV kamu (mis. Nextcloud,
-   InfiniCloud, atau server WebDAV sendiri), lalu Sinkronkan. Tidak ada
-   backend baru.
-8. **Branding Memes + default bahasa Indonesia.**
+> Memes - ur harness favorite. Harness chat AI serverless: import /models otomatis, search web, baca URL, preset bebas, multi-endpoint. Deploy Vercel.
 
-MCP sengaja TIDAK dinyalakan.
+---
 
-## Deploy ke Vercel
+## ✨ Key Features
 
-1. Push repo ini ke GitHub kamu, import di Vercel (framework Next.js,
-   terdeteksi otomatis).
-2. Isi Environment Variables:
+- **Automated Model Discovery:** Automatically fetches and synchronizes model lists from any configured OpenAI-compatible endpoint with a 5-minute caching layer and built-in fallbacks.
+- **Serverless Web Search Integration:** Seamlessly injects real-time search results (via Exa or Tavily providers) directly into chat contexts with graceful degradation and toast notifications when keys are omitted.
+- **Secure Server-Side URL Reader:** Parses and extracts content from linked URLs server-side (up to 3 URLs, 200 KB, 8,000 characters) protected by robust SSRF guards that block private IPs, localhost, and unsafe redirects.
+- **"Memes Bebas" Custom Presets:** Pre-configured with Indonesian localized system prompts and flexible model handling aligned with global and default parameters.
+- **Multi-Endpoint Management:** Configure and switch between multiple API endpoints (name, base URL, API key) dynamically stored locally in your browser.
+- **WebDAV History Synchronization:** Synchronize chat histories effortlessly across clients using standard WebDAV storage providers (such as Nextcloud or InfiniCloud) without needing a custom centralized backend.
+- **Endpoint Connectivity Testing:** Built-in connection verification utilities embedded directly into the settings dashboard.
 
-   | Env | Wajib | Keterangan |
-   |---|---|---|
-   | `BASE_URL` | ya | Endpoint OpenAI-compatible **tanpa** `/v1`, mis. `https://9vercel-three.vercel.app` |
-   | `OPENAI_API_KEY` | ya | API key endpoint tersebut |
-   | `CODE` | ya | Password halaman, biar orang lain tidak ikut memakai |
-   | `DEFAULT_MODEL` | tidak | Model default, mis. `Anuan` |
-   | `CUSTOM_MODELS` | tidak | Opsional sekarang, model diimpor otomatis. Format lama tetap jalan, mis. `-all,+Anuan@OpenAI` |
-   | `SEARCH_API_KEY` | tidak | Key Exa atau Tavily untuk fitur search |
-   | `SEARCH_PROVIDER` | tidak | `exa` (default) atau `tavily` |
+---
 
-3. Deploy. Buka URL-nya, masukkan `CODE`, chat.
+## 🛠️ Technology Stack
 
-Catatan: `BASE_URL` tanpa `/v1` karena Memes menambahkan
-`/v1/chat/completions` dan `/v1/models` sendiri.
+| Category | Technology | Notes |
+| :--- | :--- | :--- |
+| **Language** | TypeScript / Rust | Primary application logic written in TypeScript with Tauri/Rust hooks available |
+| **Framework** | Next.js / React | Full-stack serverless framework powering UI and API routes |
+| **Styling** | Sass | Modular CSS architecture for styling components |
+| **State & Validation** | Zustand / Zod | Robust client-side state management and schema validation |
+| **Testing & Tooling** | Jest / ESLint / Prettier / Husky | Unit testing suite, strict linting, code formatting, and git hooks |
+| **Deployment** | Docker / Vercel | Containerized execution environment and optimized serverless deployment |
 
-## Lokal
+---
 
-```bash
-yarn install
-yarn dev
+## 🏛️ Architecture Overview
+
+Memes is built on a modern **Full-stack Serverless Architecture** leveraging **Next.js API Routes** and client-driven state management:
+
+- **Frontend Tier:** Built with React 18, Zustand for state management, and Sass modules. It provides rich markdown rendering, real-time chat components, custom tool panels (Web Search, TTS, Voice Print, Stable Diffusion), and local storage persistence (`idb-keyval`).
+- **Backend/API Tier:** Next.js serverless functions acting as secure API proxies and handlers. It manages upstream integrations with major AI providers (OpenAI, Anthropic, Google, DeepSeek, Alibaba, etc.), implements SSRF-guarded Web fetching, and handles WebDAV data synchronization.
+- **Client-Side Platform Clients:** Unified API abstraction layers mapping provider-specific schemas to a standardized chat interface.
+
+---
+
+## 🚀 Getting Started
+
+Follow these steps to set up the project locally on your machine.
+
+### Prerequisites
+
+Ensure you have **Yarn** and **Node.js** (v18+) installed.
+
+### Setup Steps
+
+1. **Clone the repository:**
+   ```bash
+   git clone https://github.com/Lannnnnzzzzzzzzzzz/Memes.git
+   cd Memes
+   ```
+
+2. **Install dependencies:**
+   ```bash
+   yarn install
+   ```
+
+3. **Configure environment variables:**
+   Create a `.env` file based on the provided template and populate your API keys and endpoints:
+   ```bash
+   cp .env.template .env
+   ```
+
+4. **Start the development server:**
+   ```bash
+   yarn dev
+   ```
+
+---
+
+## 📂 File Structure
+
 ```
+/
+├── .babelrc
+├── .dockerignore
+├── .env.template
+├── .eslintignore
+├── .eslintrc.json
+├── .github
+│   ├── ISSUE_TEMPLATE
+│   └── PULL_REQUEST_TEMPLATE.md
+├── .gitignore
+├── .gitpod.yml
+├── .husky
+├── .lintstagedrc.json
+├── .prettierrc.js
+├── CODE_OF_CONDUCT.md
+├── Dockerfile
+├── LICENSE
+├── README.md
+├── README_MEMES.md
+├── app
+│   ├── api          # Serverless API routes and AI provider proxies
+│   ├── client       # Client-side core logic and platform wrappers
+│   ├── command.ts
+│   ├── components   # Reusable UI components, chat interfaces, and panels
+│   ├── config       # Build, server, and client environment configurations
+│   ├── constant.ts
+│   ├── global.d.ts
+│   └── icons        # SVG asset library
+```
+
+### Directory Breakdown
+- `app/api`: Contains all serverless backend routes, handling AI provider integrations, proxy logic, web-scraping security guards, and WebDAV endpoints.
+- `app/client`: Houses frontend service layers, API wrappers, and multi-provider platform adapters.
+- `app/components`: Comprehensive collection of UI modules, including chat lists, settings, markdown renderers, and auxiliary feature widgets.
+- `app/config`: Global configuration files governing server-side and client-side compilation behaviors.
