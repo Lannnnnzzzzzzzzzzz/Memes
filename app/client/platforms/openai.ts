@@ -44,6 +44,17 @@ import {
   getTimeoutMSByModel,
 } from "@/app/utils";
 import { fetch } from "@/app/utils/stream";
+import { parseUsage } from "@/app/utils/memes-features";
+
+// Memes: last token usage reported by the endpoint (if any).
+let lastMemesUsage: { prompt: number; completion: number; total: number } | null =
+  null;
+export function getLastMemesUsage() {
+  return lastMemesUsage;
+}
+export function resetLastMemesUsage() {
+  lastMemesUsage = null;
+}
 
 export interface OpenAIListModelResponse {
   object: string;
@@ -219,7 +230,16 @@ export class ChatGPTApi implements LLMApi {
         style: options.config?.style ?? "vivid",
       };
     } else {
-      const visionModel = isVisionModel(options.config.model);
+      // Memes: if the user attached images, send multimodal content even
+      // when the custom model name is not in the vision regex list. The
+      // image is a browser-local data URL; nothing is stored server-side.
+      const hasAttachedImages = options.messages.some(
+        (m) =>
+          Array.isArray(m.content) &&
+          m.content.some((part: any) => part?.type === "image_url"),
+      );
+      const visionModel =
+        isVisionModel(options.config.model) || hasAttachedImages;
       const messages: ChatOptions["messages"] = [];
       for (const v of options.messages) {
         const content = visionModel
@@ -325,6 +345,9 @@ export class ChatGPTApi implements LLMApi {
           (text: string, runTools: ChatMessageTool[]) => {
             // console.log("parseSSE", text, runTools);
             const json = JSON.parse(text);
+            if (json.usage) {
+              lastMemesUsage = parseUsage(json.usage) ?? lastMemesUsage;
+            }
             const choices = json.choices as Array<{
               delta: {
                 content: string;
@@ -423,6 +446,9 @@ export class ChatGPTApi implements LLMApi {
         clearTimeout(requestTimeoutId);
 
         const resJson = await res.json();
+        if (resJson?.usage) {
+          lastMemesUsage = parseUsage(resJson.usage) ?? lastMemesUsage;
+        }
         const message = await this.extractMessage(resJson);
         options.onFinish(message, res);
       }

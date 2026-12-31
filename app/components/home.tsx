@@ -5,7 +5,6 @@ require("../polyfill");
 import { useEffect, useState } from "react";
 import styles from "./home.module.scss";
 
-import BotIcon from "../icons/nextchat-bot.svg";
 import LoadingIcon from "../icons/three-dots.svg";
 
 import { getCSSVar, useMobileScreen } from "../utils";
@@ -34,7 +33,14 @@ import { initializeMcpSystem, isMcpEnabled } from "../mcp/actions";
 export function Loading(props: { noLogo?: boolean }) {
   return (
     <div className={clsx("no-dark", styles["loading-content"])}>
-      {!props.noLogo && <BotIcon />}
+      {!props.noLogo && (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          src="/memes-ikon.png"
+          alt="Memes"
+          style={{ width: 72, height: 72, objectFit: "contain" }}
+        />
+      )}
       <LoadingIcon />
     </div>
   );
@@ -103,7 +109,7 @@ export function useSwitchTheme() {
     );
 
     if (config.theme === "auto") {
-      metaDescriptionDark?.setAttribute("content", "#151515");
+      metaDescriptionDark?.setAttribute("content", "#0D0D12");
       metaDescriptionLight?.setAttribute("content", "#fafafa");
     } else {
       const themeColor = getCSSVar("--theme-color");

@@ -844,7 +844,7 @@ export function Settings() {
       </ListItem>
       <ListItem
         title="Endpoint Tersimpan"
-        subTitle="Simpan beberapa endpoint, ganti dari dropdown (lokal browser)"
+        subTitle="Simpan beberapa endpoint, ganti dari dropdown (lokal browser). Bila endpoint aktif gagal, Memes pindah otomatis ke endpoint tersimpan berikutnya."
       >
         <Select
           value={accessStore.memesActiveEndpoint}

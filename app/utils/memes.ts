@@ -7,12 +7,19 @@ export function extractUrls(text: string): string[] {
   return [...new Set(text.match(/https?:\/\/[^\s<>"')]+/g) ?? [])].slice(0, 3);
 }
 
+export type MemesSource = { title: string; url: string };
+
 export async function fetchWebContext(
   content: string,
-): Promise<{ context: string; searchConfigured: boolean }> {
+): Promise<{
+  context: string;
+  searchConfigured: boolean;
+  sources: MemesSource[];
+}> {
   const search = useAccessStore.getState().memesSearch;
   const urls = extractUrls(content);
-  if (!search && urls.length === 0) return { context: "", searchConfigured: true };
+  if (!search && urls.length === 0)
+    return { context: "", searchConfigured: true, sources: [] };
   try {
     const res = await fetch("/api/memes/context", {
       method: "POST",
@@ -20,10 +27,19 @@ export async function fetchWebContext(
       body: JSON.stringify({ query: content.slice(0, 500), search, urls }),
       signal: AbortSignal.timeout(45000),
     });
-    if (!res.ok) return { context: "", searchConfigured: true };
+    if (!res.ok) return { context: "", searchConfigured: true, sources: [] };
     const j = await res.json();
-    return { context: j.context ?? "", searchConfigured: j.searchConfigured !== false };
+    const sources: MemesSource[] = Array.isArray(j.sources)
+      ? j.sources.filter(
+          (s: any) => s && typeof s.url === "string" && s.url.length > 0,
+        )
+      : [];
+    return {
+      context: j.context ?? "",
+      searchConfigured: j.searchConfigured !== false,
+      sources,
+    };
   } catch {
-    return { context: "", searchConfigured: true };
+    return { context: "", searchConfigured: true, sources: [] };
   }
 }

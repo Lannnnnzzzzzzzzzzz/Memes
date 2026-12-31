@@ -15,6 +15,15 @@ export const metadata: Metadata = {
     title: "Memes",
     statusBarStyle: "default",
   },
+  icons: {
+    icon: [
+      { url: "/memes-ikon.png", type: "image/png" },
+      { url: "/favicon-32x32.png", sizes: "32x32", type: "image/png" },
+    ],
+    apple: [
+      { url: "/apple-touch-icon.png", sizes: "180x180", type: "image/png" },
+    ],
+  },
 };
 
 export const viewport: Viewport = {
@@ -23,7 +32,7 @@ export const viewport: Viewport = {
   maximumScale: 1,
   themeColor: [
     { media: "(prefers-color-scheme: light)", color: "#fafafa" },
-    { media: "(prefers-color-scheme: dark)", color: "#151515" },
+    { media: "(prefers-color-scheme: dark)", color: "#0D0D12" },
   ],
 };
 
@@ -35,7 +44,7 @@ export default function RootLayout({
   const serverConfig = getServerSideConfig();
 
   return (
-    <html lang="en">
+    <html lang="id">
       <head>
         <meta name="config" content={JSON.stringify(getClientConfig())} />
         <meta

@@ -68,7 +68,6 @@ import {
   getMessageImages,
   getMessageTextContent,
   isDalle3,
-  isVisionModel,
   safeLocalStorage,
   getModelSizes,
   supportsCustomSize,
@@ -77,7 +76,22 @@ import {
   showPlugins,
 } from "../utils";
 
-import { uploadImage as uploadImageRemote } from "@/app/utils/chat";
+// Memes: images are compressed to a data URL in the browser and sent
+// directly to the model. Nothing is uploaded to or stored on the server.
+import { compressImage } from "@/app/utils/chat";
+import {
+  buildFollowUps,
+  extractDocumentText,
+} from "@/app/utils/memes-features";
+import {
+  MemesCanvasPanel,
+  MemesEmptyState,
+  MemesFollowUps,
+  MemesMemoryPanel,
+  MemesSources,
+  MemesStatusBar,
+} from "./memes-extras";
+import { useMemesStore, useMemesUiStore } from "@/app/store/memes";
 
 import dynamic from "next/dynamic";
 
@@ -494,6 +508,7 @@ function useScrollToBottom(
 
 export function ChatActions(props: {
   uploadImage: () => void;
+  uploadDoc: () => void;
   setAttachImages: (images: string[]) => void;
   setUploading: (uploading: boolean) => void;
   showPromptModal: () => void;
@@ -572,12 +587,9 @@ export function ChatActions(props: {
   const isMobileScreen = useMobileScreen();
 
   useEffect(() => {
-    const show = isVisionModel(currentModel);
-    setShowUploadImage(show);
-    if (!show) {
-      props.setAttachImages([]);
-      props.setUploading(false);
-    }
+    // Memes: photo attach is always available; custom endpoint models may
+    // support vision even when their name is not in the vision regex list.
+    setShowUploadImage(true);
 
     // if current model is not available
     // switch to first available model
@@ -633,10 +645,15 @@ export function ChatActions(props: {
         {showUploadImage && (
           <ChatAction
             onClick={props.uploadImage}
-            text={Locale.Chat.InputActions.UploadImage}
+            text="Foto"
             icon={props.uploading ? <LoadingButtonIcon /> : <ImageIcon />}
           />
         )}
+        <ChatAction
+          onClick={props.uploadDoc}
+          text="Dokumen"
+          icon={<span style={{ fontSize: 14 }}>📎</span>}
+        />
         <ChatAction
           onClick={nextTheme}
           text={Locale.Chat.InputActions.Theme[theme]}
@@ -1041,6 +1058,9 @@ function _Chat() {
   const isMobileScreen = useMobileScreen();
   const navigate = useNavigate();
   const [attachImages, setAttachImages] = useState<string[]>([]);
+  const [attachDocs, setAttachDocs] = useState<
+    { name: string; text: string }[]
+  >([]);
   const [uploading, setUploading] = useState(false);
 
   // prompt hints
@@ -1112,7 +1132,15 @@ function _Chat() {
   };
 
   const doSubmit = (userInput: string) => {
-    if (userInput.trim() === "" && isEmpty(attachImages)) return;
+    if (
+      userInput.trim() === "" &&
+      isEmpty(attachImages) &&
+      attachDocs.length === 0
+    )
+      return;
+    if (userInput.trim() === "" && attachDocs.length > 0) {
+      userInput = "Tolong baca dokumen terlampir dan ringkas isinya.";
+    }
     const matchCommand = chatCommands.match(userInput);
     if (matchCommand.matched) {
       setUserInput("");
@@ -1121,10 +1149,18 @@ function _Chat() {
       return;
     }
     setIsLoading(true);
+    const docContext =
+      attachDocs.length > 0
+        ? "Dokumen terlampir (teks diekstrak di browser user, tidak disimpan di server):\n\n" +
+          attachDocs
+            .map((d) => `--- ${d.name} ---\n${d.text}`)
+            .join("\n\n")
+        : undefined;
     chatStore
-      .onUserInput(userInput, attachImages)
+      .onUserInput(userInput, attachImages, false, { docContext })
       .then(() => setIsLoading(false));
     setAttachImages([]);
+    setAttachDocs([]);
     chatStore.setLastInput(userInput);
     setUserInput("");
     setPromptHints([]);
@@ -1520,10 +1556,8 @@ function _Chat() {
 
   const handlePaste = useCallback(
     async (event: React.ClipboardEvent<HTMLTextAreaElement>) => {
-      const currentModel = chatStore.currentSession().mask.modelConfig.model;
-      if (!isVisionModel(currentModel)) {
-        return;
-      }
+      // Memes: paste photo/screenshot from clipboard for any model;
+      // compressed locally, sent as message content, never stored.
       const items = (event.clipboardData || window.clipboardData).items;
       for (const item of items) {
         if (item.kind === "file" && item.type.startsWith("image/")) {
@@ -1536,7 +1570,7 @@ function _Chat() {
               ...(await new Promise<string[]>((res, rej) => {
                 setUploading(true);
                 const imagesData: string[] = [];
-                uploadImageRemote(file)
+                compressImage(file, 1024 * 1024)
                   .then((dataUrl) => {
                     imagesData.push(dataUrl);
                     setUploading(false);
@@ -1578,7 +1612,7 @@ function _Chat() {
           const imagesData: string[] = [];
           for (let i = 0; i < files.length; i++) {
             const file = event.target.files[i];
-            uploadImageRemote(file)
+            compressImage(file, 1024 * 1024)
               .then((dataUrl) => {
                 imagesData.push(dataUrl);
                 if (
@@ -1604,6 +1638,35 @@ function _Chat() {
       images.splice(3, imagesLength - 3);
     }
     setAttachImages(images);
+  }
+
+  // Memes: attach PDF/Word/text documents, extracted in the browser.
+  async function uploadDoc() {
+    const fileInput = document.createElement("input");
+    fileInput.type = "file";
+    fileInput.accept =
+      ".pdf,.docx,.txt,.md,.csv,.tsv,.json,.log,.xml,.yaml,.yml,.toml,.ini,.js,.ts,.tsx,.jsx,.py,.html,.css,.sql,.sh";
+    fileInput.multiple = true;
+    fileInput.onchange = async (event: any) => {
+      const files: File[] = Array.from(event.target.files ?? []);
+      for (const file of files.slice(0, 3)) {
+        try {
+          setUploading(true);
+          const doc = await extractDocumentText(file);
+          setAttachDocs((prev) =>
+            [...prev, { name: doc.name, text: doc.text }].slice(0, 3),
+          );
+          showToast(
+            `Dokumen "${doc.name}" terlampir${doc.truncated ? " (dipotong, terlalu panjang)" : ""}`,
+          );
+        } catch (e: any) {
+          showToast(e?.message ?? "Gagal membaca dokumen");
+        } finally {
+          setUploading(false);
+        }
+      }
+    };
+    fileInput.click();
   }
 
   // 快捷键 shortcut keys
@@ -1789,6 +1852,14 @@ function _Chat() {
                 setAutoScroll(false);
               }}
             >
+              {session.messages.length === 0 && (
+                <MemesEmptyState
+                  onPick={(text) => {
+                    setUserInput(text);
+                    inputRef.current?.focus();
+                  }}
+                />
+              )}
               {messages
                 // TODO
                 // .filter((m) => !m.isMcpResponse)
@@ -2035,6 +2106,34 @@ function _Chat() {
                               <audio src={message.audio_url} controls />
                             </div>
                           )}
+                          {!isUser &&
+                            (message as ChatMessage).memesSources &&
+                            (message as ChatMessage).memesSources!.length >
+                              0 && (
+                              <MemesSources
+                                sources={
+                                  (message as ChatMessage).memesSources!
+                                }
+                              />
+                            )}
+                          {!isUser &&
+                            !message.streaming &&
+                            !message.preview &&
+                            i === messages.length - 1 &&
+                            session.messages.length > 0 && (
+                              <MemesFollowUps
+                                items={buildFollowUps(
+                                  getMessageTextContent(
+                                    [...session.messages]
+                                      .reverse()
+                                      .find((m) => m.role === "user") ??
+                                      message,
+                                  ),
+                                  getMessageTextContent(message),
+                                )}
+                                onPick={(text) => doSubmit(text)}
+                              />
+                            )}
 
                           <div className={styles["chat-message-action-date"]}>
                             {isContext
@@ -2054,8 +2153,77 @@ function _Chat() {
                 onPromptSelect={onPromptSelect}
               />
 
+              <MemesStatusBar
+                endpointName={
+                  accessStore.memesEndpoints.find(
+                    (e) => e.id === accessStore.memesActiveEndpoint,
+                  )?.name ??
+                  useMemesStore.getState().lastEndpointName ??
+                  "server/manual"
+                }
+                totalTokens={session.messages.reduce(
+                  (sum, m) => sum + (m.memesUsage?.total ?? 0),
+                  0,
+                )}
+                estimated={session.messages.some(
+                  (m) => m.memesUsage?.estimated,
+                )}
+                canContinue={
+                  session.messages.length > 0 &&
+                  session.messages[session.messages.length - 1].role ===
+                    "assistant" &&
+                  !session.messages[session.messages.length - 1].streaming &&
+                  getMessageTextContent(
+                    session.messages[session.messages.length - 1],
+                  ).length > 0
+                }
+                onContinue={() =>
+                  doSubmit(
+                    "Lanjutkan jawaban sebelumnya dari titik terakhir, jangan ulangi dari awal.",
+                  )
+                }
+                onOpenMemory={() =>
+                  useMemesUiStore.getState().setMemoryPanelOpen(true)
+                }
+              />
+              {attachDocs.length > 0 && (
+                <div
+                  style={{
+                    display: "flex",
+                    gap: 6,
+                    flexWrap: "wrap",
+                    padding: "4px 8px",
+                  }}
+                >
+                  {attachDocs.map((d, index) => (
+                    <span
+                      key={index}
+                      style={{
+                        fontSize: 12,
+                        border: "1px solid var(--border-in-light)",
+                        borderRadius: 999,
+                        padding: "2px 10px",
+                      }}
+                    >
+                      📎 {d.name}{" "}
+                      <a
+                        href="#"
+                        onClick={(e) => {
+                          e.preventDefault();
+                          setAttachDocs(
+                            attachDocs.filter((_, i) => i !== index),
+                          );
+                        }}
+                      >
+                        ✕
+                      </a>
+                    </span>
+                  ))}
+                </div>
+              )}
               <ChatActions
                 uploadImage={uploadImage}
+                uploadDoc={uploadDoc}
                 setAttachImages={setAttachImages}
                 setUploading={setUploading}
                 showPromptModal={() => setShowPromptModal(true)}
@@ -2169,6 +2337,8 @@ function _Chat() {
       {showShortcutKeyModal && (
         <ShortcutKeyModal onClose={() => setShowShortcutKeyModal(false)} />
       )}
+      <MemesMemoryPanel />
+      <MemesCanvasPanel />
     </>
   );
 }

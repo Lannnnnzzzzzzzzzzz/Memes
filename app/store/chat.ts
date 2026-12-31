@@ -39,6 +39,13 @@ import { createEmptyMask, Mask } from "./mask";
 import { executeMcpAction, getAllTools, isMcpEnabled } from "../mcp/actions";
 import { extractMcpJson, isMcpJson } from "../mcp/utils";
 import { fetchWebContext } from "../utils/memes";
+import {
+  captureMemoryFact,
+  estimateTokens,
+  orderEndpointsForFallback,
+  type MemesEndpoint,
+} from "../utils/memes-features";
+import { useMemesStore } from "./memes";
 
 const localStorage = safeLocalStorage();
 
@@ -64,6 +71,15 @@ export type ChatMessage = RequestMessage & {
   tools?: ChatMessageTool[];
   audio_url?: string;
   isMcpResponse?: boolean;
+  // Memes: web sources, token usage, endpoint that answered
+  memesSources?: { title: string; url: string }[];
+  memesUsage?: {
+    prompt: number;
+    completion: number;
+    total: number;
+    estimated: boolean;
+  };
+  memesEndpoint?: string;
 };
 
 export function createMessage(override: Partial<ChatMessage>): ChatMessage {
@@ -409,6 +425,7 @@ export const useChatStore = createPersistStore(
         content: string,
         attachImages?: string[],
         isMcpResponse?: boolean,
+        opts?: { docContext?: string },
       ) {
         const session = get().currentSession();
         const modelConfig = session.mask.modelConfig;
@@ -440,14 +457,45 @@ export const useChatStore = createPersistStore(
           model: modelConfig.model,
         });
 
+        // Memes: "ingat ..." captures a long-term memory fact (browser-local)
+        if (!isMcpResponse) {
+          const fact = captureMemoryFact(content);
+          if (fact) {
+            useMemesStore.getState().addMemory(fact);
+            showToast("Memori tersimpan (lokal di browser)");
+          }
+        }
+
         // get recent messages
         const recentMessages = await get().getMessagesWithMemory();
+        // Memes: long-term memories as context (only sent to chosen endpoint)
+        const memories = useMemesStore.getState().memories;
+        const memoryContext: ChatMessage[] =
+          !isMcpResponse && memories.length > 0
+            ? [
+                createMessage({
+                  role: "system",
+                  content:
+                    "Memori jangka panjang tentang user (tersimpan lokal di browser user):\n" +
+                    memories.map((m) => `- ${m.text}`).join("\n"),
+                }),
+              ]
+            : [];
+        // Memes: attached document text extracted in the browser
+        const docContext: ChatMessage[] =
+          !isMcpResponse && opts?.docContext
+            ? [createMessage({ role: "system", content: opts.docContext })]
+            : [];
         // Memes: web search / URL reading context (not saved to history)
         let webContext: ChatMessage[] = [];
         if (!isMcpResponse) {
-          const { context, searchConfigured } = await fetchWebContext(content);
+          const { context, searchConfigured, sources } =
+            await fetchWebContext(content);
           if (!searchConfigured) {
             showToast("Search belum dikonfigurasi (SEARCH_API_KEY kosong)");
+          }
+          if (sources.length > 0) {
+            botMessage.memesSources = sources;
           }
           if (context) {
             webContext = [
@@ -455,7 +503,9 @@ export const useChatStore = createPersistStore(
             ];
           }
         }
-        const sendMessages = recentMessages
+        const sendMessages = memoryContext
+          .concat(recentMessages)
+          .concat(docContext)
           .concat(webContext)
           .concat(userMessage);
         const messageIndex = session.messages.length + 1;
@@ -473,74 +523,185 @@ export const useChatStore = createPersistStore(
         });
 
         const api: ClientApi = getClientApi(modelConfig.providerName);
-        // make request
-        api.llm.chat({
-          messages: sendMessages,
-          config: { ...modelConfig, stream: true },
-          onUpdate(message) {
-            botMessage.streaming = true;
-            if (message) {
-              botMessage.content = message;
-            }
-            get().updateTargetSession(session, (session) => {
-              session.messages = session.messages.concat();
-            });
-          },
-          async onFinish(message) {
-            botMessage.streaming = false;
-            if (message) {
-              botMessage.content = message;
-              botMessage.date = new Date().toLocaleString();
-              get().onNewMessage(botMessage, session);
-            }
-            ChatControllerPool.remove(session.id, botMessage.id);
-          },
-          onBeforeTool(tool: ChatMessageTool) {
-            (botMessage.tools = botMessage?.tools || []).push(tool);
-            get().updateTargetSession(session, (session) => {
-              session.messages = session.messages.concat();
-            });
-          },
-          onAfterTool(tool: ChatMessageTool) {
-            botMessage?.tools?.forEach((t, i, tools) => {
-              if (tool.id == t.id) {
-                tools[i] = { ...tool };
-              }
-            });
-            get().updateTargetSession(session, (session) => {
-              session.messages = session.messages.concat();
-            });
-          },
-          onError(error) {
-            const isAborted = error.message?.includes?.("aborted");
-            botMessage.content +=
-              "\n\n" +
-              prettyObject({
-                error: true,
-                message: error.message,
-              });
-            botMessage.streaming = false;
-            userMessage.isError = !isAborted;
-            botMessage.isError = !isAborted;
-            get().updateTargetSession(session, (session) => {
-              session.messages = session.messages.concat();
-            });
-            ChatControllerPool.remove(
-              session.id,
-              botMessage.id ?? messageIndex,
-            );
 
-            console.error("[Chat] failed ", error);
-          },
-          onController(controller) {
-            // collect controller for stop/retry
-            ChatControllerPool.addController(
-              session.id,
-              botMessage.id ?? messageIndex,
-              controller,
+        // Memes: automatic endpoint fallback. Attempts: active saved
+        // endpoint first (or current server/manual config), then the other
+        // saved endpoints in order. Only for the OpenAI provider, and only
+        // when the attempt failed before producing any content.
+        const accessState = useAccessStore.getState();
+        const savedEndpoints = orderEndpointsForFallback(
+          accessState.memesEndpoints ?? [],
+          accessState.memesActiveEndpoint,
+        );
+        type Attempt = { name: string; ep?: MemesEndpoint };
+        let attempts: Attempt[];
+        if (
+          modelConfig.providerName === ServiceProvider.OpenAI &&
+          savedEndpoints.length > 0
+        ) {
+          const activeSaved = savedEndpoints.find(
+            (e) => e.id === accessState.memesActiveEndpoint,
+          );
+          attempts = activeSaved
+            ? savedEndpoints.map((ep) => ({ name: ep.name, ep }))
+            : [
+                { name: "server/manual" },
+                ...savedEndpoints.map((ep) => ({ name: ep.name, ep })),
+              ];
+        } else {
+          const activeName = (accessState.memesEndpoints ?? []).find(
+            (e) => e.id === accessState.memesActiveEndpoint,
+          )?.name;
+          attempts = [{ name: activeName ?? "server/manual" }];
+        }
+
+        const promptEstimate = sendMessages.reduce(
+          (sum, m) => sum + estimateTokens(getMessageTextContent(m as any)),
+          0,
+        );
+        let attemptIndex = 0;
+        let gotContent = false;
+
+        const runAttempt = async () => {
+          const attempt = attempts[attemptIndex];
+          if (attempt.ep) {
+            const ep = attempt.ep;
+            useAccessStore.getState().update((a) => {
+              a.useCustomConfig = true;
+              a.openaiUrl = ep.baseUrl;
+              a.openaiApiKey = ep.apiKey;
+              a.memesActiveEndpoint = ep.id;
+            });
+          }
+          botMessage.memesEndpoint = attempt.name;
+          useMemesStore.getState().setLastEndpointName(attempt.name);
+          try {
+            const { resetLastMemesUsage } = await import(
+              "../client/platforms/openai"
             );
-          },
-        });
+            resetLastMemesUsage();
+          } catch {}
+          gotContent = false;
+
+          api.llm.chat({
+            messages: sendMessages,
+            config: { ...modelConfig, stream: true },
+            onUpdate(message) {
+              botMessage.streaming = true;
+              if (message) {
+                gotContent = true;
+                botMessage.content = message;
+              }
+              get().updateTargetSession(session, (session) => {
+                session.messages = session.messages.concat();
+              });
+            },
+            async onFinish(message) {
+              botMessage.streaming = false;
+              if (message) {
+                botMessage.content = message;
+                botMessage.date = new Date().toLocaleString();
+                // Memes: token usage from the endpoint when reported,
+                // otherwise a clearly-labelled estimate. Never invent
+                // remaining pool quota.
+                let usage: {
+                  prompt: number;
+                  completion: number;
+                  total: number;
+                } | null = null;
+                try {
+                  const { getLastMemesUsage } = await import(
+                    "../client/platforms/openai"
+                  );
+                  usage = getLastMemesUsage();
+                } catch {}
+                if (usage) {
+                  botMessage.memesUsage = { ...usage, estimated: false };
+                } else {
+                  const completion = estimateTokens(
+                    getMessageTextContent(botMessage as any),
+                  );
+                  botMessage.memesUsage = {
+                    prompt: promptEstimate,
+                    completion,
+                    total: promptEstimate + completion,
+                    estimated: true,
+                  };
+                }
+                get().onNewMessage(botMessage, session);
+              }
+              ChatControllerPool.remove(session.id, botMessage.id);
+            },
+            onBeforeTool(tool: ChatMessageTool) {
+              (botMessage.tools = botMessage?.tools || []).push(tool);
+              get().updateTargetSession(session, (session) => {
+                session.messages = session.messages.concat();
+              });
+            },
+            onAfterTool(tool: ChatMessageTool) {
+              botMessage?.tools?.forEach((t, i, tools) => {
+                if (tool.id == t.id) {
+                  tools[i] = { ...tool };
+                }
+              });
+              get().updateTargetSession(session, (session) => {
+                session.messages = session.messages.concat();
+              });
+            },
+            onError(error) {
+              const isAborted = error.message?.includes?.("aborted");
+              // Memes: fall back to the next saved endpoint on failure
+              // before any content arrived (e.g. 502 / Failed to fetch).
+              if (
+                !isAborted &&
+                !gotContent &&
+                attemptIndex < attempts.length - 1
+              ) {
+                const failedName = attempts[attemptIndex].name;
+                attemptIndex += 1;
+                const nextName = attempts[attemptIndex].name;
+                showToast(
+                  `Endpoint "${failedName}" gagal, pindah ke "${nextName}"`,
+                );
+                botMessage.content = "";
+                botMessage.isError = false;
+                userMessage.isError = false;
+                get().updateTargetSession(session, (session) => {
+                  session.messages = session.messages.concat();
+                });
+                runAttempt();
+                return;
+              }
+              botMessage.content +=
+                "\n\n" +
+                prettyObject({
+                  error: true,
+                  message: error.message,
+                });
+              botMessage.streaming = false;
+              userMessage.isError = !isAborted;
+              botMessage.isError = !isAborted;
+              get().updateTargetSession(session, (session) => {
+                session.messages = session.messages.concat();
+              });
+              ChatControllerPool.remove(
+                session.id,
+                botMessage.id ?? messageIndex,
+              );
+
+              console.error("[Chat] failed ", error);
+            },
+            onController(controller) {
+              // collect controller for stop/retry
+              ChatControllerPool.addController(
+                session.id,
+                botMessage.id ?? messageIndex,
+                controller,
+              );
+            },
+          });
+        };
+        await runAttempt();
       },
 
       getMemoryPrompt() {

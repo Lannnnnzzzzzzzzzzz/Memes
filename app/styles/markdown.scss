@@ -1130,3 +1130,45 @@
 #dmermaid {
   display: none;
 }
+
+/* Memes: tombol Unduh + Canvas di pojok blok kode (di kiri tombol copy).
+   pre sudah position: relative dari globals.scss; padding-top ekstra
+   memberi ruang supaya tombol tidak menutupi baris kode pertama. */
+.markdown-body pre {
+  position: relative;
+  padding-top: 2.4em;
+}
+
+.markdown-body pre .memes-code-actions {
+  position: absolute;
+  top: 0.55em;
+  right: 62px;
+  display: inline-flex;
+  gap: 6px;
+  z-index: 2;
+}
+
+.markdown-body pre .memes-code-button {
+  appearance: none;
+  font-family: inherit;
+  font-size: 11px;
+  line-height: 1.4;
+  padding: 3px 9px;
+  border-radius: 999px;
+  border: var(--border-in-light);
+  background: var(--white);
+  color: var(--black);
+  cursor: pointer;
+  opacity: 0.95;
+  white-space: nowrap;
+  transition:
+    background 0.15s ease,
+    color 0.15s ease,
+    opacity 0.15s ease;
+
+  &:hover {
+    background: #c8f04b;
+    color: #1a1a1a;
+    opacity: 1;
+  }
+}

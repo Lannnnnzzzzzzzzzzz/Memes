@@ -5,7 +5,6 @@ import styles from "./home.module.scss";
 import { IconButton } from "./button";
 import SettingsIcon from "../icons/settings.svg";
 import GithubIcon from "../icons/github.svg";
-import NextChatIcon from "../icons/logo.svg";
 import AddIcon from "../icons/add.svg";
 import DeleteIcon from "../icons/delete.svg";
 import MaskIcon from "../icons/mask.svg";
@@ -251,8 +250,15 @@ export function SideBar(props: { className?: string }) {
     >
       <SideBarHeader
         title="Memes"
-        subTitle="Build your own AI assistant."
-        logo={<NextChatIcon />}
+        subTitle="ur harness favorite"
+        logo={
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src="/memes-ikon.png"
+            alt="Memes"
+            style={{ width: 40, height: 40, objectFit: "contain" }}
+          />
+        }
         shouldNarrow={shouldNarrow}
       >
         <div className={styles["sidebar-header-bar"]}>

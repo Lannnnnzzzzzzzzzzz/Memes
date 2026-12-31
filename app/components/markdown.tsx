@@ -23,6 +23,8 @@ import { useChatStore } from "../store";
 import { IconButton } from "./button";
 
 import { useAppConfig } from "../store/config";
+import { codeBlockFilename, downloadTextFile } from "../utils/memes-features";
+import { useMemesUiStore } from "../store/memes";
 import clsx from "clsx";
 
 export function Mermaid(props: { code: string }) {
@@ -130,6 +132,15 @@ export function PreCode(props: { children: any }) {
     }
   }, []);
 
+  // Memes: ambil teks + bahasa blok kode dari DOM untuk unduh/canvas.
+  const getCodeInfo = () => {
+    const codeDom = ref.current?.querySelector("code");
+    const code = codeDom?.innerText ?? "";
+    const langMatch = codeDom?.className.match(/language-([A-Za-z0-9_+#.-]+)/);
+    const lang = langMatch ? langMatch[1] : "text";
+    return { code, lang, filename: codeBlockFilename(lang, code) };
+  };
+
   return (
     <>
       <pre ref={ref}>
@@ -143,6 +154,28 @@ export function PreCode(props: { children: any }) {
             }
           }}
         ></span>
+        <span className="memes-code-actions">
+          <button
+            type="button"
+            className="memes-code-button"
+            onClick={() => {
+              const { code, filename } = getCodeInfo();
+              downloadTextFile(filename, code);
+            }}
+          >
+            ⬇ Unduh
+          </button>
+          <button
+            type="button"
+            className="memes-code-button"
+            onClick={() => {
+              const { code, lang, filename } = getCodeInfo();
+              useMemesUiStore.getState().openCanvas({ lang, code, filename });
+            }}
+          >
+            Canvas
+          </button>
+        </span>
         {props.children}
       </pre>
       {mermaidCode.length > 0 && (

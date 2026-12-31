@@ -8,7 +8,7 @@
   --white: white;
   --black: rgb(48, 48, 48);
   --gray: rgb(250, 250, 250);
-  --primary: rgb(29, 147, 171);
+  --primary: #6D5DF6;
   --second: rgb(231, 248, 255);
   --hover-color: #f3f3f3;
   --bar-color: rgba(0, 0, 0, 0.1);
@@ -26,10 +26,10 @@
   --theme: dark;
 
   /* color */
-  --white: rgb(30, 30, 30);
-  --black: rgb(187, 187, 187);
-  --gray: rgb(21, 21, 21);
-  --primary: rgb(29, 147, 171);
+  --white: #15151D;
+  --black: #EDEDF2;
+  --gray: #0D0D12;
+  --primary: #8B7CFF;
   --second: rgb(27 38 42);
   --hover-color: #323232;
 
@@ -58,6 +58,11 @@
 
 :root {
   @include light;
+
+  /* Memes identity: Ink + Lime */
+  --memes-lime: #C8F04B;
+  --memes-violet: #8B7CFF;
+  --memes-ink: #0D0D12;
 
   --window-width: 90vw;
   --window-height: 90vh;
