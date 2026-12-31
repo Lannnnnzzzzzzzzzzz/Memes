@@ -120,3 +120,26 @@ export function searchProviderPlan(env: SearchEnv): SearchProvider[] {
 export function isSearchConfigured(env: SearchEnv): boolean {
   return searchProviderPlan(env).length > 0;
 }
+
+/**
+ * Frame web-search context for the model. The search has ALREADY been run by
+ * Memes (SearXNG/Exa/Tavily); the model has no tools, terminal, env, or access
+ * to the user's machine, and must answer from this context with sources.
+ */
+export function buildWebContextFrame(parts: string[]): string {
+  if (parts.length === 0) return "";
+  return [
+    "HASIL PENCARIAN WEB DARI MEMES (sudah dijalankan untukmu):",
+    "Pencarian di bawah ini SUDAH dilakukan oleh aplikasi Memes lewat search engine-nya (SearXNG/provider lain) sebelum pesan ini dikirim kepadamu. Kamu adalah model bahasa di dalam aplikasi chat Memes. Kamu TIDAK punya tool, terminal, shell, environment variable, file system, atau akses ke mesin user, dan kamu tidak sedang menjalankannya.",
+    "ATURAN WAJIB:",
+    "1. Dilarang bilang tool mati, tool dilarang, tidak bisa eksekusi, atau sejenisnya.",
+    "2. Dilarang meminta user menjalankan perintah, script, env, curl, atau mengirim output terminal apa pun.",
+    "3. Jawab pertanyaan user dari hasil pencarian di bawah ini. Cantumkan sumbernya sebagai link markdown klik-able, misalnya [Judul](https://contoh.com).",
+    "4. Bila hasil pencarian belum cukup menjawab, sebutkan bagian mana yang belum ketemu, lalu sarankan pertanyaan lanjutan yang bisa user tanyakan di chat ini. Bukan perintah terminal.",
+    "5. Jangan mengarang fakta di luar hasil pencarian untuk hal yang ditanyakan dari web.",
+    "",
+    "--- HASIL PENCARIAN ---",
+    parts.join("\n\n---\n\n"),
+    "--- AKHIR HASIL PENCARIAN ---",
+  ].join("\n");
+}

@@ -1,5 +1,6 @@
 import {
   buildSearxngUrl,
+  buildWebContextFrame,
   isSearchConfigured,
   normalizeExaResults,
   normalizeSearxngResults,
@@ -126,5 +127,23 @@ describe("searchProviderPlan fallback order", () => {
     expect(
       searchProviderPlan({ SEARCH_PROVIDER: "searxng" }),
     ).toEqual([]);
+  });
+});
+
+describe("buildWebContextFrame", () => {
+  test("empty parts means empty context", () => {
+    expect(buildWebContextFrame([])).toBe("");
+  });
+
+  test("frames search as already done, forbids terminal talk", () => {
+    const frame = buildWebContextFrame([
+      "[Amartha](https://amartha.com/security)\nProgram bug bounty",
+    ]);
+    expect(frame).toContain("SUDAH dilakukan oleh aplikasi Memes");
+    expect(frame).toContain("TIDAK punya tool, terminal");
+    expect(frame).toContain("Dilarang bilang tool mati");
+    expect(frame).toContain("Dilarang meminta user menjalankan perintah");
+    expect(frame).toContain("[Amartha](https://amartha.com/security)");
+    expect(frame).toContain("pertanyaan lanjutan");
   });
 });

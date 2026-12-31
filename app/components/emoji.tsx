@@ -7,6 +7,8 @@ import EmojiPicker, {
 import { ModelType } from "../store";
 
 import BotIconDefault from "../icons/nextchat-bot.svg";
+import UserIcon from "../icons/user.svg";
+import ShieldIcon from "../icons/shield.svg";
 import BotIconGemini from "../icons/llm-icons/gemini.svg";
 import BotIconGemma from "../icons/llm-icons/gemma.svg";
 import BotIconClaude from "../icons/llm-icons/claude.svg";
@@ -92,9 +94,38 @@ export function Avatar(props: { model?: ModelType; avatar?: string }) {
     );
   }
 
+  // Memes: clean SVG avatars, no emoji in UI chrome. The legacy default
+  // emoji code stored in older browsers maps to the user icon.
+  if (
+    !props.avatar ||
+    props.avatar === "memes-user" ||
+    props.avatar === "1f603"
+  ) {
+    return (
+      <div className="user-avatar">
+        <UserIcon width={20} height={20} />
+      </div>
+    );
+  }
+  if (props.avatar === "memes-shield") {
+    return (
+      <div className="user-avatar">
+        <ShieldIcon width={20} height={20} />
+      </div>
+    );
+  }
+  if (props.avatar === "memes-logo") {
+    return (
+      <div className="user-avatar">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/memes-ikon.png" alt="Memes" width={22} height={22} />
+      </div>
+    );
+  }
+
   return (
     <div className="user-avatar">
-      {props.avatar && <EmojiAvatar avatar={props.avatar} />}
+      <EmojiAvatar avatar={props.avatar} />
     </div>
   );
 }

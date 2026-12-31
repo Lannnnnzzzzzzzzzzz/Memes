@@ -42,7 +42,7 @@ export const DEFAULT_CONFIG = {
   lastUpdate: Date.now(), // timestamp, to merge state
 
   submitKey: SubmitKey.Enter,
-  avatar: "1f603",
+  avatar: "memes-user",
   fontSize: 14,
   fontFamily: "",
   theme: Theme.Dark as Theme,

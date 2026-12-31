@@ -12,6 +12,7 @@ import {
   normalizeSearxngResults,
   normalizeTavilyResults,
   searchProviderPlan,
+  buildWebContextFrame,
 } from "@/app/utils/memes-search";
 
 // Memes: serverless web search (SearXNG/Exa/Tavily) + URL reading, SSRF guard.
@@ -201,8 +202,6 @@ export async function POST(req: NextRequest) {
       parts.push(`(gagal membaca ${u}: ${e.message})`);
     }
   }
-  const context = parts.length
-    ? `Konteks tambahan dari web (gunakan untuk menjawab, cantumkan sumbernya):\n\n${parts.join("\n\n---\n\n")}`
-    : "";
+  const context = buildWebContextFrame(parts);
   return NextResponse.json({ context, sources, searchConfigured: isSearchConfigured(process.env) });
 }
