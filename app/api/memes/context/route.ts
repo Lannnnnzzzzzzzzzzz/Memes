@@ -174,6 +174,68 @@ export async function POST(req: NextRequest) {
   const authResult = auth(req, ModelProvider.GPT);
   if (authResult.error) return NextResponse.json(authResult, { status: 401 });
   const body = await req.json().catch(() => ({}));
+
+  // Memes tool call execution: model asks, Memes runs it here.
+  if (body.check) {
+    return NextResponse.json({
+      searchConfigured: isSearchConfigured(process.env),
+    });
+  }
+  if (body.tool === "web_search") {
+    const q = String(body.query ?? "").slice(0, 500).trim();
+    if (!q) {
+      return NextResponse.json({
+        content: "web_search gagal: query kosong",
+        sources: [],
+        searchConfigured: isSearchConfigured(process.env),
+      });
+    }
+    try {
+      const results = await webSearch(q);
+      if (results === null) {
+        return NextResponse.json({
+          content:
+            "web_search tidak tersedia: provider search belum dikonfigurasi di server Memes (SEARXNG_URL / SEARCH_API_KEY kosong).",
+          sources: [],
+          searchConfigured: false,
+        });
+      }
+      const sources = results.map((r) => ({ title: r.title, url: r.url }));
+      const content = results.length
+        ? results
+            .map((r, i) => `${i + 1}. [${r.title}](${r.url})\n${r.text}`)
+            .join("\n\n")
+        : `Tidak ada hasil untuk query: ${q}`;
+      return NextResponse.json({
+        content,
+        sources,
+        searchConfigured: true,
+      });
+    } catch (e: any) {
+      return NextResponse.json({
+        content: `web_search gagal: ${e.message}`,
+        sources: [],
+        searchConfigured: isSearchConfigured(process.env),
+      });
+    }
+  }
+  if (body.tool === "read_url") {
+    const raw = String(body.url ?? "").slice(0, 2000).trim();
+    try {
+      const page = await readUrl(raw);
+      return NextResponse.json({
+        content: `Isi halaman ${page.url}:\n${page.text}`,
+        sources: [{ title: page.url, url: page.url }],
+        searchConfigured: isSearchConfigured(process.env),
+      });
+    } catch (e: any) {
+      return NextResponse.json({
+        content: `read_url gagal untuk ${raw}: ${e.message}`,
+        sources: [],
+        searchConfigured: isSearchConfigured(process.env),
+      });
+    }
+  }
   const query = String(body.query ?? "").slice(0, 500);
   const urls: string[] = Array.isArray(body.urls) ? body.urls.slice(0, MAX_URLS) : [];
   const parts: string[] = [];

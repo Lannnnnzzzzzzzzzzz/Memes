@@ -45,6 +45,17 @@ import {
 } from "@/app/utils";
 import { fetch } from "@/app/utils/stream";
 import { parseUsage } from "@/app/utils/memes-features";
+import {
+  MAX_TOOL_ROUNDS,
+  MEMES_WEB_TOOLS,
+  accumulateToolCallDeltas,
+  isToolsUnsupportedError,
+  parseToolArguments,
+  shouldUseContextFallback,
+  toolStatusText,
+  type AccumulatedToolCall,
+} from "@/app/utils/memes-tools";
+import { executeMemesTool } from "@/app/utils/memes";
 
 // Memes: last token usage reported by the endpoint (if any).
 let lastMemesUsage: { prompt: number; completion: number; total: number } | null =
@@ -67,9 +78,13 @@ export interface OpenAIListModelResponse {
 
 export interface RequestPayload {
   messages: {
-    role: "developer" | "system" | "user" | "assistant";
-    content: string | MultimodalContent[];
+    role: "developer" | "system" | "user" | "assistant" | "tool";
+    content: string | MultimodalContent[] | null;
+    tool_calls?: any[];
+    tool_call_id?: string;
+    name?: string;
   }[];
+  tools?: any[];
   stream?: boolean;
   model: string;
   temperature: number;
@@ -327,12 +342,67 @@ export class ChatGPTApi implements LLMApi {
         );
       }
       if (shouldStream) {
-        let index = -1;
-        const [tools, funcs] = usePluginStore
+        const [pluginTools, pluginFuncs] = usePluginStore
           .getState()
           .getAsTools(
             useChatStore.getState().currentSession().mask?.plugin || [],
           );
+        // Memes: model polos + tool call dari Memes. Model meminta
+        // web_search/read_url, Memes mengeksekusi ke SearXNG.
+        const memesToolsOn = !!options.memesWebTools && !isDalle3;
+        let memesToolUsed = false;
+        let memesFallbackUsed = false;
+        const memesFuncs: Record<string, Function> = {};
+        if (memesToolsOn) {
+          for (const name of ["web_search", "read_url"]) {
+            memesFuncs[name] = async (args: Record<string, any>) => {
+              memesToolUsed = true;
+              options.onMemesToolStatus?.(toolStatusText(name, args));
+              const result = await executeMemesTool(name, args);
+              if (result.sources.length > 0) {
+                options.onMemesSources?.(result.sources);
+              }
+              options.onMemesToolStatus?.("");
+              return { content: result.content };
+            };
+          }
+        }
+        const tools = memesToolsOn
+          ? [...(pluginTools as any[]), ...MEMES_WEB_TOOLS]
+          : pluginTools;
+        const funcs = { ...pluginFuncs, ...memesFuncs };
+        const lastUserText = getMessageTextContent(
+          [...options.messages].reverse().find((m) => m.role === "user") as any,
+        );
+        const tryContextFallback = async (
+          payload: any,
+          toolsRejected: boolean,
+        ): Promise<boolean> => {
+          if (memesFallbackUsed || !options.onMemesContextFallback) {
+            return false;
+          }
+          if (
+            !shouldUseContextFallback({
+              toolsOffered: memesToolsOn,
+              toolUsed: memesToolUsed,
+              toolsRejected,
+              lastUserText,
+            })
+          ) {
+            return false;
+          }
+          const context = await options.onMemesContextFallback();
+          if (!context) return false;
+          memesFallbackUsed = true;
+          options.onMemesToolStatus?.(
+            "Mode cadangan: konteks pencarian disuntikkan (endpoint/model tidak memakai tool call)",
+          );
+          payload.messages = [
+            ...payload.messages,
+            { role: "system", content: context },
+          ];
+          return true;
+        };
         // console.log("getAsTools", tools, funcs);
         streamWithThink(
           chatPath,
@@ -360,22 +430,10 @@ export class ChatGPTApi implements LLMApi {
 
             const tool_calls = choices[0]?.delta?.tool_calls;
             if (tool_calls?.length > 0) {
-              const id = tool_calls[0]?.id;
-              const args = tool_calls[0]?.function?.arguments;
-              if (id) {
-                index += 1;
-                runTools.push({
-                  id,
-                  type: tool_calls[0]?.type,
-                  function: {
-                    name: tool_calls[0]?.function?.name as string,
-                    arguments: args,
-                  },
-                });
-              } else {
-                // @ts-ignore
-                runTools[index]["function"]["arguments"] += args;
-              }
+              accumulateToolCallDeltas(
+                runTools as AccumulatedToolCall[],
+                tool_calls,
+              );
             }
 
             const reasoning = choices[0]?.delta?.reasoning_content;
@@ -415,8 +473,6 @@ export class ChatGPTApi implements LLMApi {
             toolCallMessage: any,
             toolCallResult: any[],
           ) => {
-            // reset index value
-            index = -1;
             // @ts-ignore
             requestPayload?.messages?.splice(
               // @ts-ignore
@@ -426,28 +482,190 @@ export class ChatGPTApi implements LLMApi {
               ...toolCallResult,
             );
           },
-          options,
+          {
+            ...options,
+            maxToolRounds: MAX_TOOL_ROUNDS,
+            onStreamHttpError: async (
+              status: number,
+              errText: string,
+              payload: any,
+            ) => {
+              if (!memesToolsOn || status !== 400) return false;
+              if (!isToolsUnsupportedError(errText)) return false;
+              return tryContextFallback(payload, true);
+            },
+            onFinish: async (message: string, res: Response) => {
+              if (
+                memesToolsOn &&
+                !memesToolUsed &&
+                !memesFallbackUsed &&
+                shouldUseContextFallback({
+                  toolsOffered: true,
+                  toolUsed: false,
+                  toolsRejected: false,
+                  lastUserText,
+                }) &&
+                options.onMemesContextFallback
+              ) {
+                // Model answered a web-needing question without calling
+                // the tool: honest fallback, one context-injected retry.
+                const payload: any = requestPayload;
+                if (await tryContextFallback(payload, false)) {
+                  streamWithThink(
+                    chatPath,
+                    payload,
+                    getHeaders(),
+                    pluginTools as any,
+                    pluginFuncs,
+                    controller,
+                    (text: string) => {
+                      const json = JSON.parse(text);
+                      if (json.usage) {
+                        lastMemesUsage =
+                          parseUsage(json.usage) ?? lastMemesUsage;
+                      }
+                      const c =
+                        json.choices?.[0]?.delta?.content ?? "";
+                      return { isThinking: false, content: c };
+                    },
+                    () => {},
+                    { ...options, maxToolRounds: MAX_TOOL_ROUNDS },
+                  );
+                  return;
+                }
+              }
+              options.onFinish(message, res);
+            },
+          },
         );
       } else {
-        const chatPayload = {
-          method: "POST",
-          body: JSON.stringify(requestPayload),
-          signal: controller.signal,
-          headers: getHeaders(),
+        // Memes: non-streaming tool call loop (max MAX_TOOL_ROUNDS).
+        const payload: any = requestPayload;
+        const memesToolsOn = !!options.memesWebTools && !isDalle3;
+        let memesToolUsed = false;
+        let memesFallbackUsed = false;
+        const lastUserText = getMessageTextContent(
+          [...options.messages].reverse().find((m) => m.role === "user") as any,
+        );
+        const runOnce = async (withTools: boolean) => {
+          const chatPayload = {
+            method: "POST",
+            body: JSON.stringify({
+              ...payload,
+              tools: withTools ? MEMES_WEB_TOOLS : undefined,
+            }),
+            signal: controller.signal,
+            headers: getHeaders(),
+          };
+          const requestTimeoutId = setTimeout(
+            () => controller.abort(),
+            getTimeoutMSByModel(options.config.model),
+          );
+          const res = await fetch(chatPath, chatPayload);
+          clearTimeout(requestTimeoutId);
+          const resJson = await res.json().catch(() => ({}));
+          if (resJson?.usage) {
+            lastMemesUsage = parseUsage(resJson.usage) ?? lastMemesUsage;
+          }
+          return { res, resJson };
+        };
+        const applyFallback = async (toolsRejected: boolean) => {
+          if (memesFallbackUsed || !options.onMemesContextFallback) {
+            return false;
+          }
+          if (
+            !shouldUseContextFallback({
+              toolsOffered: memesToolsOn,
+              toolUsed: memesToolUsed,
+              toolsRejected,
+              lastUserText,
+            })
+          ) {
+            return false;
+          }
+          const context = await options.onMemesContextFallback();
+          if (!context) return false;
+          memesFallbackUsed = true;
+          options.onMemesToolStatus?.(
+            "Mode cadangan: konteks pencarian disuntikkan (endpoint/model tidak memakai tool call)",
+          );
+          payload.messages = [
+            ...payload.messages,
+            { role: "system", content: context },
+          ];
+          return true;
         };
 
-        // make a fetch request
-        const requestTimeoutId = setTimeout(
-          () => controller.abort(),
-          getTimeoutMSByModel(options.config.model),
-        );
-
-        const res = await fetch(chatPath, chatPayload);
-        clearTimeout(requestTimeoutId);
-
-        const resJson = await res.json();
-        if (resJson?.usage) {
-          lastMemesUsage = parseUsage(resJson.usage) ?? lastMemesUsage;
+        let { res, resJson } = await runOnce(memesToolsOn);
+        if (
+          memesToolsOn &&
+          res.status === 400 &&
+          isToolsUnsupportedError(JSON.stringify(resJson)) &&
+          (await applyFallback(true))
+        ) {
+          ({ res, resJson } = await runOnce(false));
+        }
+        for (let round = 0; round < MAX_TOOL_ROUNDS; round++) {
+          const toolCalls =
+            resJson?.choices?.[0]?.message?.tool_calls ?? [];
+          if (!memesToolsOn || !toolCalls.length) break;
+          payload.messages = [
+            ...payload.messages,
+            {
+              role: "assistant",
+              content: resJson.choices[0].message.content ?? null,
+              tool_calls: toolCalls,
+            },
+          ];
+          for (const call of toolCalls) {
+            const name = call?.function?.name ?? "";
+            const args = parseToolArguments(call?.function?.arguments);
+            memesToolUsed = true;
+            options.onMemesToolStatus?.(toolStatusText(name, args));
+            options.onBeforeTool?.({
+              id: call.id,
+              type: call.type,
+              function: { name, arguments: call?.function?.arguments },
+            });
+            const result =
+              name === "web_search" || name === "read_url"
+                ? await executeMemesTool(name, args)
+                : { content: `Tool tidak dikenal: ${name}`, sources: [] };
+            if (result.sources.length > 0) {
+              options.onMemesSources?.(result.sources);
+            }
+            options.onAfterTool?.({
+              id: call.id,
+              type: call.type,
+              function: { name, arguments: call?.function?.arguments },
+              content: result.content,
+              isError: false,
+            });
+            options.onMemesToolStatus?.("");
+            payload.messages.push({
+              role: "tool",
+              tool_call_id: call.id,
+              name,
+              content: result.content,
+            });
+          }
+          const lastRound = round === MAX_TOOL_ROUNDS - 1;
+          if (lastRound) {
+            payload.messages.push({
+              role: "system",
+              content:
+                "Batas putaran tool tercapai. Jawab sekarang dari hasil tool yang sudah ada, cantumkan sumbernya, jangan panggil tool lagi.",
+            });
+          }
+          ({ res, resJson } = await runOnce(!lastRound));
+        }
+        if (
+          memesToolsOn &&
+          !memesToolUsed &&
+          !resJson?.error &&
+          (await applyFallback(false))
+        ) {
+          ({ res, resJson } = await runOnce(false));
         }
         const message = await this.extractMessage(resJson);
         options.onFinish(message, res);

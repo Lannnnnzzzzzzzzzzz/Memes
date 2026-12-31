@@ -38,7 +38,14 @@ import { collectModelsWithDefaultModel } from "../utils/model";
 import { createEmptyMask, Mask } from "./mask";
 import { executeMcpAction, getAllTools, isMcpEnabled } from "../mcp/actions";
 import { extractMcpJson, isMcpJson } from "../mcp/utils";
-import { fetchWebContext } from "../utils/memes";
+import {
+  checkMemesSearchConfigured,
+  fetchWebContext,
+} from "../utils/memes";
+import {
+  MEMES_NO_WEB_SYSTEM_PROMPT,
+  MEMES_TOOL_SYSTEM_PROMPT,
+} from "../utils/memes-tools";
 import {
   captureMemoryFact,
   estimateTokens,
@@ -80,6 +87,7 @@ export type ChatMessage = RequestMessage & {
     estimated: boolean;
   };
   memesEndpoint?: string;
+  memesToolStatus?: string;
 };
 
 export function createMessage(override: Partial<ChatMessage>): ChatMessage {
@@ -486,22 +494,32 @@ export const useChatStore = createPersistStore(
           !isMcpResponse && opts?.docContext
             ? [createMessage({ role: "system", content: opts.docContext })]
             : [];
-        // Memes: web search / URL reading context (not saved to history)
+        // Memes: model polos + tool call yang kita set. Search ON dan
+        // provider terkonfigurasi = tool web_search/read_url dikirim ke
+        // model, model yang meminta, Memes mengeksekusi ke SearXNG.
+        // Search OFF / provider belum diset = tidak ada tool, model tidak
+        // bisa ke mana-mana. Context injection hanya cadangan jujur bila
+        // endpoint menolak tools atau model tidak memanggil tool.
         let webContext: ChatMessage[] = [];
+        let memesWebTools = false;
         if (!isMcpResponse) {
-          const { context, searchConfigured, sources } =
-            await fetchWebContext(content);
-          if (!searchConfigured) {
-            showToast("Search belum dikonfigurasi (SEARXNG_URL / SEARCH_API_KEY kosong)");
+          const searchOn = useAccessStore.getState().memesSearch;
+          if (searchOn) {
+            memesWebTools = await checkMemesSearchConfigured();
+            if (!memesWebTools) {
+              showToast(
+                "Search belum dikonfigurasi (SEARXNG_URL / SEARCH_API_KEY kosong), tool web tidak diset",
+              );
+            }
           }
-          if (sources.length > 0) {
-            botMessage.memesSources = sources;
-          }
-          if (context) {
-            webContext = [
-              createMessage({ role: "system", content: context }),
-            ];
-          }
+          webContext = [
+            createMessage({
+              role: "system",
+              content: memesWebTools
+                ? MEMES_TOOL_SYSTEM_PROMPT
+                : MEMES_NO_WEB_SYSTEM_PROMPT,
+            }),
+          ];
         }
         const sendMessages = memoryContext
           .concat(recentMessages)
@@ -586,6 +604,36 @@ export const useChatStore = createPersistStore(
           api.llm.chat({
             messages: sendMessages,
             config: { ...modelConfig, stream: true },
+            memesWebTools,
+            onMemesToolStatus(status) {
+              botMessage.memesToolStatus = status;
+              get().updateTargetSession(session, (session) => {
+                session.messages = session.messages.concat();
+              });
+            },
+            onMemesSources(sources) {
+              const existing = botMessage.memesSources ?? [];
+              const seen = new Set(existing.map((x) => x.url));
+              botMessage.memesSources = [
+                ...existing,
+                ...sources.filter((x) => !seen.has(x.url)),
+              ];
+              get().updateTargetSession(session, (session) => {
+                session.messages = session.messages.concat();
+              });
+            },
+            async onMemesContextFallback() {
+              const { context, sources } = await fetchWebContext(content);
+              if (sources.length > 0) {
+                const existing = botMessage.memesSources ?? [];
+                const seen = new Set(existing.map((x) => x.url));
+                botMessage.memesSources = [
+                  ...existing,
+                  ...sources.filter((x) => !seen.has(x.url)),
+                ];
+              }
+              return context || null;
+            },
             onUpdate(message) {
               botMessage.streaming = true;
               if (message) {

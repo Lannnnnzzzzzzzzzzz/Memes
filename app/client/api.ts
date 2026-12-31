@@ -83,6 +83,13 @@ export interface ChatOptions {
   onController?: (controller: AbortController) => void;
   onBeforeTool?: (tool: ChatMessageTool) => void;
   onAfterTool?: (tool: ChatMessageTool) => void;
+  // Memes: web tool call (model asks, Memes executes via SearXNG)
+  memesWebTools?: boolean;
+  onMemesToolStatus?: (status: string) => void;
+  onMemesSources?: (sources: { title: string; url: string }[]) => void;
+  // Honest fallback: endpoint rejects tools, or model never calls a tool
+  // for a web-needing question. Returns context to inject, or null.
+  onMemesContextFallback?: () => Promise<string | null>;
 }
 
 export interface LLMUsage {

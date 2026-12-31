@@ -13,7 +13,7 @@
 ## ✨ Key Features
 
 - **Automated Model Discovery:** Automatically fetches and synchronizes model lists from any configured OpenAI-compatible endpoint with a 5-minute caching layer and built-in fallbacks.
-- **Serverless Web Search Integration:** Seamlessly injects real-time search results (via self-hosted SearXNG, Exa, or Tavily providers, with automatic fallback) directly into chat contexts with graceful degradation and toast notifications when keys are omitted.
+- **Web Search Tool Call:** The model is plain; Memes sets the tools. With Search ON and a provider configured (self-hosted SearXNG, Exa, or Tavily, with automatic fallback), Memes sends `web_search`/`read_url` tool definitions, the model requests a tool call, Memes executes it against SearXNG and returns the result to the model (max 4 tool rounds, sources shown clickable). Search OFF or no provider configured means no tools are sent and the model has no web access. If an endpoint rejects tools or the model never calls one for a web question, Memes falls back to context injection and says so in the status line.
 - **Secure Server-Side URL Reader:** Parses and extracts content from linked URLs server-side (up to 3 URLs, 200 KB, 8,000 characters) protected by robust SSRF guards that block private IPs, localhost, and unsafe redirects.
 - **"Memes Bebas" Custom Presets:** Pre-configured with Indonesian localized system prompts and flexible model handling aligned with global and default parameters.
 - **Multi-Endpoint Management:** Configure and switch between multiple API endpoints (name, base URL, API key) dynamically stored locally in your browser.

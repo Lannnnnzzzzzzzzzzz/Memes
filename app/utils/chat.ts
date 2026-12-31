@@ -416,6 +416,9 @@ export function streamWithThink(
   let running = false;
   let runTools: any[] = [];
   let responseRes: Response;
+  let toolRounds = 0;
+  let streamGeneration = 0;
+  const maxToolRounds = options?.maxToolRounds ?? Infinity;
   let isInThinkingMode = false;
   let lastIsThinking = false;
   let lastIsThinkingTagged = false; //between <think> and </think> tags
@@ -447,7 +450,23 @@ export function streamWithThink(
 
   const finish = () => {
     if (!finished) {
+      if (!running && runTools.length > 0 && toolRounds >= maxToolRounds) {
+        // Memes: tool round limit reached, ask for a final answer tool-free.
+        runTools.splice(0, runTools.length);
+        running = true;
+        requestPayload?.messages?.push({
+          role: "system",
+          content:
+            "Batas putaran tool tercapai. Jawab sekarang dari hasil tool yang sudah ada, cantumkan sumbernya, jangan panggil tool lagi.",
+        });
+        setTimeout(() => {
+          running = false;
+          chatApi(chatPath, headers, requestPayload, []);
+        }, 60);
+        return;
+      }
       if (!running && runTools.length > 0) {
+        toolRounds += 1;
         const toolCallMessage = {
           role: "assistant",
           tool_calls: [...runTools],
@@ -467,7 +486,8 @@ export function streamWithThink(
               ),
             )
               .then((res) => {
-                let content = res.data || res?.statusText;
+                let content =
+                  res?.content ?? res.data ?? res?.statusText ?? res;
                 // hotfix #5614
                 content =
                   typeof content === "string"
@@ -529,6 +549,7 @@ export function streamWithThink(
     requestPayload: any,
     tools: any,
   ) {
+    const myGeneration = streamGeneration;
     const chatPayload = {
       method: "POST",
       body: JSON.stringify({
@@ -578,12 +599,33 @@ export function streamWithThink(
             responseTexts.push(extraInfo);
           }
 
-          responseText = responseTexts.join("\n\n");
+          const errText = responseTexts.join("\n\n");
+          if (
+            options?.onStreamHttpError &&
+            toolRounds === 0 &&
+            !responseText
+          ) {
+            const handled = await options.onStreamHttpError(
+              res.status,
+              errText,
+              requestPayload,
+            );
+            if (handled) {
+              streamGeneration += 1;
+              // caller mutated requestPayload; retry without tools
+              setTimeout(() => {
+                chatApi(chatPath, headers, requestPayload, []);
+              }, 60);
+              return;
+            }
+          }
+          responseText = errText;
 
           return finish();
         }
       },
       onmessage(msg) {
+        if (myGeneration !== streamGeneration) return;
         if (msg.data === "[DONE]" || finished) {
           return finish();
         }
@@ -653,9 +695,11 @@ export function streamWithThink(
         }
       },
       onclose() {
+        if (myGeneration !== streamGeneration) return;
         finish();
       },
       onerror(e) {
+        if (myGeneration !== streamGeneration) return;
         options?.onError?.(e);
         throw e;
       },

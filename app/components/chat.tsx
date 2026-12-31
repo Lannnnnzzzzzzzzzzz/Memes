@@ -2096,6 +2096,18 @@ function _Chat() {
                             </div>
                           )}
                           {!isUser &&
+                            (message as ChatMessage).memesToolStatus && (
+                              <div
+                                style={{
+                                  fontSize: 12,
+                                  opacity: 0.75,
+                                  margin: "4px 0",
+                                }}
+                              >
+                                {(message as ChatMessage).memesToolStatus}
+                              </div>
+                            )}
+                          {!isUser &&
                             (message as ChatMessage).memesSources &&
                             (message as ChatMessage).memesSources!.length >
                               0 && (
