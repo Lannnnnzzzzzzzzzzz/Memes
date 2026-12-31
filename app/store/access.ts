@@ -156,6 +156,8 @@ const DEFAULT_ACCESS_STATE = {
   memesEndpoints: [] as { id: string; name: string; baseUrl: string; apiKey: string }[],
   memesActiveEndpoint: "",
   memesSearch: false,
+  // Memes: terminal tool toggle (default OFF; per-command approval in UI)
+  memesTerminal: false,
 };
 
 export const useAccessStore = createPersistStore(

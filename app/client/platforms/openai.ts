@@ -47,6 +47,7 @@ import { fetch } from "@/app/utils/stream";
 import { parseUsage } from "@/app/utils/memes-features";
 import {
   MAX_TOOL_ROUNDS,
+  MEMES_TERMINAL_TOOL,
   MEMES_WEB_TOOLS,
   accumulateToolCallDeltas,
   isToolsUnsupportedError,
@@ -55,16 +56,51 @@ import {
   toolStatusText,
   type AccumulatedToolCall,
 } from "@/app/utils/memes-tools";
-import { executeMemesTool } from "@/app/utils/memes";
+import { parseRunCommandArgs } from "@/app/utils/memes-terminal";
+import { executeMemesTerminal, executeMemesTool } from "@/app/utils/memes";
 
 // Memes: last token usage reported by the endpoint (if any).
-let lastMemesUsage: { prompt: number; completion: number; total: number } | null =
-  null;
+let lastMemesUsage: {
+  prompt: number;
+  completion: number;
+  total: number;
+} | null = null;
 export function getLastMemesUsage() {
   return lastMemesUsage;
 }
 export function resetLastMemesUsage() {
   lastMemesUsage = null;
+}
+
+// Memes terminal tool: the loop stops here until the user approves this
+// exact command (Izinkan sekali) or rejects it (Tolak). Rejection returns a
+// tool result so the model continues without executing anything.
+async function runMemesCommand(
+  options: ChatOptions,
+  args: Record<string, any>,
+): Promise<{ content: string }> {
+  const parsed = parseRunCommandArgs(args);
+  if (!parsed) {
+    return {
+      content:
+        "run_command gagal: argumen command kosong. Panggil lagi dengan command dan purpose yang jelas.",
+    };
+  }
+  options.onMemesToolStatus?.("Menunggu persetujuan perintah");
+  const approved = options.onMemesCommandApproval
+    ? await options.onMemesCommandApproval(parsed)
+    : false;
+  if (!approved) {
+    options.onMemesToolStatus?.("");
+    return {
+      content:
+        "User menolak menjalankan perintah ini. Perintah tidak dijalankan. Lanjutkan tanpa eksekusi, jangan memaksa, dan jangan meminta user menjalankan perintah yang ditolak itu sendiri.",
+    };
+  }
+  options.onMemesToolStatus?.("Menjalankan perintah di Altare");
+  const result = await executeMemesTerminal(parsed.command, parsed.purpose);
+  options.onMemesToolStatus?.("");
+  return result;
 }
 
 export interface OpenAIListModelResponse {
@@ -229,7 +265,7 @@ export class ChatGPTApi implements LLMApi {
       options.config.model.startsWith("o1") ||
       options.config.model.startsWith("o3") ||
       options.config.model.startsWith("o4-mini");
-    const isGpt5 =  options.config.model.startsWith("gpt-5");
+    const isGpt5 = options.config.model.startsWith("gpt-5");
     if (isDalle3) {
       const prompt = getMessageTextContent(
         options.messages.slice(-1)?.pop() as any,
@@ -269,7 +305,7 @@ export class ChatGPTApi implements LLMApi {
         messages,
         stream: options.config.stream,
         model: modelConfig.model,
-        temperature: (!isO1OrO3 && !isGpt5) ? modelConfig.temperature : 1,
+        temperature: !isO1OrO3 && !isGpt5 ? modelConfig.temperature : 1,
         presence_penalty: !isO1OrO3 ? modelConfig.presence_penalty : 0,
         frequency_penalty: !isO1OrO3 ? modelConfig.frequency_penalty : 0,
         top_p: !isO1OrO3 ? modelConfig.top_p : 1,
@@ -278,11 +314,10 @@ export class ChatGPTApi implements LLMApi {
       };
 
       if (isGpt5) {
-  	// Remove max_tokens if present
-  	delete requestPayload.max_tokens;
-  	// Add max_completion_tokens (or max_completion_tokens if that's what you meant)
-  	requestPayload["max_completion_tokens"] = modelConfig.max_tokens;
-
+        // Remove max_tokens if present
+        delete requestPayload.max_tokens;
+        // Add max_completion_tokens (or max_completion_tokens if that's what you meant)
+        requestPayload["max_completion_tokens"] = modelConfig.max_tokens;
       } else if (isO1OrO3) {
         // by default the o1/o3 models will not attempt to produce output that includes markdown formatting
         // manually add "Formatting re-enabled" developer message to encourage markdown inclusion in model responses
@@ -296,9 +331,8 @@ export class ChatGPTApi implements LLMApi {
         requestPayload["max_completion_tokens"] = modelConfig.max_tokens;
       }
 
-
       // add max_tokens to vision model
-      if (visionModel && !isO1OrO3 && ! isGpt5) {
+      if (visionModel && !isO1OrO3 && !isGpt5) {
         requestPayload["max_tokens"] = Math.max(modelConfig.max_tokens, 4000);
       }
     }
@@ -348,8 +382,11 @@ export class ChatGPTApi implements LLMApi {
             useChatStore.getState().currentSession().mask?.plugin || [],
           );
         // Memes: model polos + tool call dari Memes. Model meminta
-        // web_search/read_url, Memes mengeksekusi ke SearXNG.
+        // web_search/read_url, Memes mengeksekusi ke SearXNG. run_command
+        // hanya dikirim bila toggle Terminal user ON dan env server
+        // terkonfigurasi, dan berhenti menunggu persetujuan per perintah.
         const memesToolsOn = !!options.memesWebTools && !isDalle3;
+        const memesTerminalOn = !!options.memesTerminalTools && !isDalle3;
         let memesToolUsed = false;
         let memesFallbackUsed = false;
         const memesFuncs: Record<string, Function> = {};
@@ -367,9 +404,17 @@ export class ChatGPTApi implements LLMApi {
             };
           }
         }
-        const tools = memesToolsOn
-          ? [...(pluginTools as any[]), ...MEMES_WEB_TOOLS]
-          : pluginTools;
+        if (memesTerminalOn) {
+          memesFuncs["run_command"] = async (args: Record<string, any>) => {
+            memesToolUsed = true;
+            return runMemesCommand(options, args);
+          };
+        }
+        const tools = [
+          ...(pluginTools as any[]),
+          ...(memesToolsOn ? MEMES_WEB_TOOLS : []),
+          ...(memesTerminalOn ? [MEMES_TERMINAL_TOOL] : []),
+        ];
         const funcs = { ...pluginFuncs, ...memesFuncs };
         const lastUserText = getMessageTextContent(
           [...options.messages].reverse().find((m) => m.role === "user") as any,
@@ -524,8 +569,7 @@ export class ChatGPTApi implements LLMApi {
                         lastMemesUsage =
                           parseUsage(json.usage) ?? lastMemesUsage;
                       }
-                      const c =
-                        json.choices?.[0]?.delta?.content ?? "";
+                      const c = json.choices?.[0]?.delta?.content ?? "";
                       return { isThinking: false, content: c };
                     },
                     () => {},
@@ -539,9 +583,16 @@ export class ChatGPTApi implements LLMApi {
           },
         );
       } else {
-        // Memes: non-streaming tool call loop (max MAX_TOOL_ROUNDS).
+        // Memes: non-streaming tool call loop (max MAX_TOOL_ROUNDS total,
+        // web_search/read_url and run_command share the same budget).
         const payload: any = requestPayload;
         const memesToolsOn = !!options.memesWebTools && !isDalle3;
+        const memesTerminalOn = !!options.memesTerminalTools && !isDalle3;
+        const memesAnyToolsOn = memesToolsOn || memesTerminalOn;
+        const memesToolDefs = [
+          ...(memesToolsOn ? MEMES_WEB_TOOLS : []),
+          ...(memesTerminalOn ? [MEMES_TERMINAL_TOOL] : []),
+        ];
         let memesToolUsed = false;
         let memesFallbackUsed = false;
         const lastUserText = getMessageTextContent(
@@ -552,7 +603,7 @@ export class ChatGPTApi implements LLMApi {
             method: "POST",
             body: JSON.stringify({
               ...payload,
-              tools: withTools ? MEMES_WEB_TOOLS : undefined,
+              tools: withTools ? memesToolDefs : undefined,
             }),
             signal: controller.signal,
             headers: getHeaders(),
@@ -596,7 +647,7 @@ export class ChatGPTApi implements LLMApi {
           return true;
         };
 
-        let { res, resJson } = await runOnce(memesToolsOn);
+        let { res, resJson } = await runOnce(memesAnyToolsOn);
         if (
           memesToolsOn &&
           res.status === 400 &&
@@ -606,9 +657,8 @@ export class ChatGPTApi implements LLMApi {
           ({ res, resJson } = await runOnce(false));
         }
         for (let round = 0; round < MAX_TOOL_ROUNDS; round++) {
-          const toolCalls =
-            resJson?.choices?.[0]?.message?.tool_calls ?? [];
-          if (!memesToolsOn || !toolCalls.length) break;
+          const toolCalls = resJson?.choices?.[0]?.message?.tool_calls ?? [];
+          if (!memesAnyToolsOn || !toolCalls.length) break;
           payload.messages = [
             ...payload.messages,
             {
@@ -628,7 +678,9 @@ export class ChatGPTApi implements LLMApi {
               function: { name, arguments: call?.function?.arguments },
             });
             const result =
-              name === "web_search" || name === "read_url"
+              name === "run_command" && memesTerminalOn
+                ? { ...(await runMemesCommand(options, args)), sources: [] }
+                : (name === "web_search" || name === "read_url") && memesToolsOn
                 ? await executeMemesTool(name, args)
                 : { content: `Tool tidak dikenal: ${name}`, sources: [] };
             if (result.sources.length > 0) {

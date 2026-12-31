@@ -55,6 +55,7 @@ import {
   createMessage,
   DEFAULT_TOPIC,
   ModelType,
+  resolveMemesCommandApproval,
   SubmitKey,
   Theme,
   useAccessStore,
@@ -643,6 +644,13 @@ export function ChatActions(props: {
           text={accessStore.memesSearch ? "Search: ON" : "Search"}
           icon={<SearchIcon />}
         />
+        <ChatAction
+          onClick={() =>
+            accessStore.update((a) => (a.memesTerminal = !a.memesTerminal))
+          }
+          text={accessStore.memesTerminal ? "Terminal: ON" : "Terminal"}
+          icon={<McpToolIcon />}
+        />
         {showUploadImage && (
           <ChatAction
             onClick={props.uploadImage}
@@ -1153,9 +1161,7 @@ function _Chat() {
     const docContext =
       attachDocs.length > 0
         ? "Dokumen terlampir (teks diekstrak di browser user, tidak disimpan di server):\n\n" +
-          attachDocs
-            .map((d) => `--- ${d.name} ---\n${d.text}`)
-            .join("\n\n")
+          attachDocs.map((d) => `--- ${d.name} ---\n${d.text}`).join("\n\n")
         : undefined;
     chatStore
       .onUserInput(userInput, attachImages, false, { docContext })
@@ -1658,7 +1664,9 @@ function _Chat() {
             [...prev, { name: doc.name, text: doc.text }].slice(0, 3),
           );
           showToast(
-            `Dokumen "${doc.name}" terlampir${doc.truncated ? " (dipotong, terlalu panjang)" : ""}`,
+            `Dokumen "${doc.name}" terlampir${
+              doc.truncated ? " (dipotong, terlalu panjang)" : ""
+            }`,
           );
         } catch (e: any) {
           showToast(e?.message ?? "Gagal membaca dokumen");
@@ -1756,7 +1764,6 @@ function _Chat() {
     <>
       <div className={styles.chat} key={session.id}>
         <div className="window-header" data-tauri-drag-region>
-
           <div
             className={clsx("window-header-title", styles["chat-body-title"])}
           >
@@ -2108,13 +2115,113 @@ function _Chat() {
                               </div>
                             )}
                           {!isUser &&
+                            (message as ChatMessage).memesPendingApprovals?.map(
+                              (approval) => (
+                                <div
+                                  key={approval.id}
+                                  style={{
+                                    border: "var(--border-in-light)",
+                                    borderRadius: 10,
+                                    padding: "10px 12px",
+                                    margin: "8px 0",
+                                    maxWidth: "100%",
+                                    boxSizing: "border-box",
+                                  }}
+                                >
+                                  <div
+                                    style={{
+                                      fontSize: 13,
+                                      fontWeight: 600,
+                                      marginBottom: 4,
+                                    }}
+                                  >
+                                    Persetujuan perintah terminal
+                                  </div>
+                                  <div
+                                    style={{
+                                      fontSize: 12,
+                                      opacity: 0.8,
+                                      marginBottom: 8,
+                                      wordBreak: "break-word",
+                                    }}
+                                  >
+                                    Tujuan: {approval.purpose}
+                                  </div>
+                                  <pre
+                                    style={{
+                                      fontSize: 12,
+                                      whiteSpace: "pre-wrap",
+                                      wordBreak: "break-all",
+                                      margin: "0 0 10px",
+                                      padding: "8px 10px",
+                                      borderRadius: 8,
+                                      background: "var(--second)",
+                                      overflowX: "auto",
+                                    }}
+                                  >
+                                    {approval.command}
+                                  </pre>
+                                  <div
+                                    style={{
+                                      display: "flex",
+                                      gap: 8,
+                                      flexWrap: "wrap",
+                                    }}
+                                  >
+                                    <button
+                                      type="button"
+                                      onClick={() =>
+                                        resolveMemesCommandApproval(
+                                          approval.id,
+                                          true,
+                                        )
+                                      }
+                                      style={{
+                                        flex: "1 1 140px",
+                                        padding: "10px 12px",
+                                        borderRadius: 8,
+                                        border: "none",
+                                        cursor: "pointer",
+                                        fontSize: 13,
+                                        fontWeight: 600,
+                                        background: "var(--primary)",
+                                        color: "#fff",
+                                      }}
+                                    >
+                                      Izinkan sekali
+                                    </button>
+                                    <button
+                                      type="button"
+                                      onClick={() =>
+                                        resolveMemesCommandApproval(
+                                          approval.id,
+                                          false,
+                                        )
+                                      }
+                                      style={{
+                                        flex: "1 1 140px",
+                                        padding: "10px 12px",
+                                        borderRadius: 8,
+                                        border: "var(--border-in-light)",
+                                        cursor: "pointer",
+                                        fontSize: 13,
+                                        fontWeight: 600,
+                                        background: "transparent",
+                                        color: "inherit",
+                                      }}
+                                    >
+                                      Tolak
+                                    </button>
+                                  </div>
+                                </div>
+                              ),
+                            )}
+                          {!isUser &&
                             (message as ChatMessage).memesSources &&
                             (message as ChatMessage).memesSources!.length >
                               0 && (
                               <MemesSources
-                                sources={
-                                  (message as ChatMessage).memesSources!
-                                }
+                                sources={(message as ChatMessage).memesSources!}
                               />
                             )}
                           {!isUser &&
@@ -2201,7 +2308,7 @@ function _Chat() {
                       key={index}
                       style={{
                         fontSize: 12,
-                        border: "1px solid var(--border-in-light)",
+                        border: "var(--border-in-light)",
                         borderRadius: 999,
                         padding: "6px 12px",
                         display: "inline-flex",
@@ -2223,7 +2330,10 @@ function _Chat() {
                             attachDocs.filter((_, i) => i !== index),
                           );
                         }}
-                        style={{ display: "inline-flex", verticalAlign: "middle" }}
+                        style={{
+                          display: "inline-flex",
+                          verticalAlign: "middle",
+                        }}
                       >
                         <CloseIcon />
                       </a>

@@ -40,12 +40,10 @@ import { executeMcpAction, getAllTools, isMcpEnabled } from "../mcp/actions";
 import { extractMcpJson, isMcpJson } from "../mcp/utils";
 import {
   checkMemesSearchConfigured,
+  checkMemesTerminalConfigured,
   fetchWebContext,
 } from "../utils/memes";
-import {
-  MEMES_NO_WEB_SYSTEM_PROMPT,
-  MEMES_TOOL_SYSTEM_PROMPT,
-} from "../utils/memes-tools";
+import { memesSystemPrompt } from "../utils/memes-tools";
 import {
   captureMemoryFact,
   estimateTokens,
@@ -88,7 +86,21 @@ export type ChatMessage = RequestMessage & {
   };
   memesEndpoint?: string;
   memesToolStatus?: string;
+  // Memes: run_command approvals waiting for the user (per command)
+  memesPendingApprovals?: { id: string; command: string; purpose: string }[];
 };
+
+// Memes: resolvers for pending run_command approval cards, keyed by card id.
+// The tool loop waits on the promise until the user taps Izinkan sekali /
+// Tolak in the chat UI.
+const memesApprovalResolvers = new Map<string, (approved: boolean) => void>();
+
+export function resolveMemesCommandApproval(id: string, approved: boolean) {
+  const resolve = memesApprovalResolvers.get(id);
+  if (!resolve) return;
+  memesApprovalResolvers.delete(id);
+  resolve(approved);
+}
 
 export function createMessage(override: Partial<ChatMessage>): ChatMessage {
   return {
@@ -502,6 +514,7 @@ export const useChatStore = createPersistStore(
         // endpoint menolak tools atau model tidak memanggil tool.
         let webContext: ChatMessage[] = [];
         let memesWebTools = false;
+        let memesTerminalTools = false;
         if (!isMcpResponse) {
           const searchOn = useAccessStore.getState().memesSearch;
           if (searchOn) {
@@ -512,12 +525,21 @@ export const useChatStore = createPersistStore(
               );
             }
           }
+          // Memes terminal: run_command only when the user toggle is ON
+          // (default OFF) AND the SSH env is configured on the server.
+          const terminalOn = useAccessStore.getState().memesTerminal;
+          if (terminalOn) {
+            memesTerminalTools = await checkMemesTerminalConfigured();
+            if (!memesTerminalTools) {
+              showToast(
+                "Terminal belum dikonfigurasi (env MEMES_AGENT_SSH_* kosong), tool run_command tidak diset",
+              );
+            }
+          }
           webContext = [
             createMessage({
               role: "system",
-              content: memesWebTools
-                ? MEMES_TOOL_SYSTEM_PROMPT
-                : MEMES_NO_WEB_SYSTEM_PROMPT,
+              content: memesSystemPrompt(memesWebTools, memesTerminalTools),
             }),
           ];
         }
@@ -605,6 +627,30 @@ export const useChatStore = createPersistStore(
             messages: sendMessages,
             config: { ...modelConfig, stream: true },
             memesWebTools,
+            memesTerminalTools,
+            onMemesCommandApproval(req) {
+              // Loop stops here: show the approval card on the bot
+              // message and wait for Izinkan sekali / Tolak.
+              const id = nanoid();
+              botMessage.memesPendingApprovals = [
+                ...(botMessage.memesPendingApprovals ?? []),
+                { id, command: req.command, purpose: req.purpose },
+              ];
+              get().updateTargetSession(session, (session) => {
+                session.messages = session.messages.concat();
+              });
+              return new Promise<boolean>((resolve) => {
+                memesApprovalResolvers.set(id, (approved) => {
+                  botMessage.memesPendingApprovals = (
+                    botMessage.memesPendingApprovals ?? []
+                  ).filter((a) => a.id !== id);
+                  get().updateTargetSession(session, (session) => {
+                    session.messages = session.messages.concat();
+                  });
+                  resolve(approved);
+                });
+              });
+            },
             onMemesToolStatus(status) {
               botMessage.memesToolStatus = status;
               get().updateTargetSession(session, (session) => {

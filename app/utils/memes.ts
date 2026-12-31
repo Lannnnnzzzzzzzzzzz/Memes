@@ -95,3 +95,48 @@ export async function executeMemesTool(
     return { content: `${name} gagal: ${e.message}`, sources: [] };
   }
 }
+
+// Memes terminal tool: check whether SSH env is configured server-side.
+// The run_command tool is only offered when the user toggle is ON and this
+// returns true.
+export async function checkMemesTerminalConfigured(): Promise<boolean> {
+  try {
+    const res = await fetch("/api/memes/terminal", {
+      method: "POST",
+      headers: { "content-type": "application/json", ...getHeaders() },
+      body: JSON.stringify({ check: true }),
+      signal: AbortSignal.timeout(15000),
+    });
+    if (!res.ok) return false;
+    const j = await res.json();
+    return j.terminalConfigured === true;
+  } catch {
+    return false;
+  }
+}
+
+// Memes terminal tool execution: only called after the user approved this
+// exact command in the approval card. Same access-code auth as the context
+// route (getHeaders). Server enforces the Altare service blocklist.
+export async function executeMemesTerminal(
+  command: string,
+  purpose: string,
+): Promise<{ content: string }> {
+  try {
+    const res = await fetch("/api/memes/terminal", {
+      method: "POST",
+      headers: { "content-type": "application/json", ...getHeaders() },
+      body: JSON.stringify({ command, purpose }),
+      signal: AbortSignal.timeout(60000),
+    });
+    if (!res.ok) {
+      return {
+        content: `run_command gagal: HTTP ${res.status} dari server Memes`,
+      };
+    }
+    const j = await res.json();
+    return { content: String(j.content ?? "") };
+  } catch (e: any) {
+    return { content: `run_command gagal: ${e.message}` };
+  }
+}

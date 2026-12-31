@@ -32,6 +32,8 @@ const nextConfig = {
   },
   experimental: {
     forceSwcTransforms: true,
+    // Memes terminal route loads ssh2 at runtime on the server.
+    serverComponentsExternalPackages: ["ssh2"],
   },
 };
 

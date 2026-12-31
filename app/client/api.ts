@@ -85,6 +85,14 @@ export interface ChatOptions {
   onAfterTool?: (tool: ChatMessageTool) => void;
   // Memes: web tool call (model asks, Memes executes via SearXNG)
   memesWebTools?: boolean;
+  // Memes: terminal tool call (run_command on Altare sandbox). Only offered
+  // when the user toggle is ON and the server env is configured. Every
+  // command needs per-command approval via onMemesCommandApproval.
+  memesTerminalTools?: boolean;
+  onMemesCommandApproval?: (req: {
+    command: string;
+    purpose: string;
+  }) => Promise<boolean>;
   onMemesToolStatus?: (status: string) => void;
   onMemesSources?: (sources: { title: string; url: string }[]) => void;
   // Honest fallback: endpoint rejects tools, or model never calls a tool

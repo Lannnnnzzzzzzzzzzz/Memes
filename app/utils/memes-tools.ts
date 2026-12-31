@@ -43,11 +43,64 @@ export const MEMES_WEB_TOOLS = [
   },
 ] as const;
 
-export const MEMES_TOOL_SYSTEM_PROMPT =
-  "Kamu model bahasa polos di aplikasi chat Memes. Memes menyediakan tool untukmu: web_search(query) dan read_url(url), dieksekusi Memes lewat search engine-nya (SearXNG). Bila butuh informasi web, info terbaru, atau scope/reward program, PANGGIL tool itu, jangan mengarang hasil dan jangan bilang tidak bisa browsing. Sesudah hasil tool kembali, jawab dari hasil itu dan cantumkan sumbernya sebagai link markdown klik-able. Kamu tidak punya terminal, shell, env, atau akses mesin user; dilarang meminta user menjalankan perintah atau script apa pun. Bila tool tidak tersedia di percakapan ini, kamu memang tidak punya akses web, katakan itu apa adanya.";
+export const MEMES_TERMINAL_TOOL = {
+  type: "function",
+  function: {
+    name: "run_command",
+    description:
+      "Jalankan satu perintah shell di sandbox Altare lewat Memes. Setiap perintah WAJIB persetujuan user per perintah: Memes menampilkan kartu persetujuan berisi perintah persis dan tujuannya, user menekan Izinkan sekali atau Tolak. Pakai untuk pengujian in-scope program bug bounty resmi (curl, recon pasif, script sendiri) atau perintah bebas lain yang user minta. Dilarang keras menyentuh service lain di Altare. Isi purpose dengan tujuan singkat yang jujur.",
+    parameters: {
+      type: "object",
+      properties: {
+        command: {
+          type: "string",
+          description: "Perintah shell persis yang akan dijalankan.",
+        },
+        purpose: {
+          type: "string",
+          description:
+            "Tujuan perintah ini, singkat dan jujur, ditampilkan ke user di kartu persetujuan.",
+        },
+      },
+      required: ["command", "purpose"],
+    },
+  },
+} as const;
 
-export const MEMES_NO_WEB_SYSTEM_PROMPT =
-  "Kamu model bahasa polos di aplikasi chat Memes. Di percakapan ini tool web_search/read_url TIDAK diaktifkan, jadi kamu tidak punya akses web dan tidak bisa ke mana-mana. Jawab dari pengetahuanmu saja, dan bila pertanyaan butuh info terbaru dari web, katakan tool Search di Memes belum dinyalakan. Kamu tidak punya terminal, shell, env, atau akses mesin user; dilarang meminta user menjalankan perintah atau script apa pun.";
+const MEMES_WEB_BASE_PROMPT =
+  "Kamu model bahasa polos di aplikasi chat Memes. Memes menyediakan tool untukmu: web_search(query) dan read_url(url), dieksekusi Memes lewat search engine-nya (SearXNG). Bila butuh informasi web, info terbaru, atau scope/reward program, PANGGIL tool itu, jangan mengarang hasil dan jangan bilang tidak bisa browsing. Sesudah hasil tool kembali, jawab dari hasil itu dan cantumkan sumbernya sebagai link markdown klik-able.";
+
+const MEMES_NO_WEB_BASE_PROMPT =
+  "Kamu model bahasa polos di aplikasi chat Memes. Di percakapan ini tool web_search/read_url TIDAK diaktifkan, jadi kamu tidak punya akses web. Jawab dari pengetahuanmu saja, dan bila pertanyaan butuh info terbaru dari web, katakan tool Search di Memes belum dinyalakan.";
+
+const MEMES_NO_TERMINAL_PROMPT =
+  "Kamu tidak punya terminal, shell, env, atau akses mesin user; dilarang meminta user menjalankan perintah atau script apa pun.";
+
+export const MEMES_TERMINAL_SYSTEM_PROMPT =
+  "Memes juga menyediakan tool run_command(command, purpose): perintah dijalankan Memes di sandbox Altare, BUKAN di mesin user. Setiap perintah hanya berjalan dengan persetujuan user per perintah lewat kartu persetujuan, jadi isi purpose dengan tujuan yang singkat dan jujur, satu perintah yang jelas per panggilan. Hanya target in-scope: program bug bounty / vulnerability disclosure resmi yang terbukti publik, akun tes milik user sendiri, atau perintah bebas yang user sendiri minta. Dilarang keras menyentuh service lain di Altare (9router, blast, CloudPanel wrapper, ZeroClaw, muwan-assistant, SearXNG, config/token/password/secret service, kill/systemctl/service, sudo/su, port service lokal) dan server menolaknya walau user menyetujui. Di luar itu bebas: curl, recon pasif in-scope, menjalankan script sendiri. Bila user menolak perintah, lanjutkan tanpa eksekusi, jangan memaksa, dan jangan meminta user menjalankan perintah yang ditolak itu sendiri. Sesudah hasil eksekusi kembali sebagai tool result, jawab dari hasil itu apa adanya, termasuk exit code bila relevan.";
+
+/** System prompt for the web/terminal tool combination actually offered. */
+export function memesSystemPrompt(
+  webToolsOn: boolean,
+  terminalOn: boolean,
+): string {
+  const parts = [webToolsOn ? MEMES_WEB_BASE_PROMPT : MEMES_NO_WEB_BASE_PROMPT];
+  if (terminalOn) {
+    parts.push(MEMES_TERMINAL_SYSTEM_PROMPT);
+  } else {
+    parts.push(MEMES_NO_TERMINAL_PROMPT);
+    if (webToolsOn) {
+      parts.push(
+        "Bila tool tidak tersedia di percakapan ini, kamu memang tidak punya akses web, katakan itu apa adanya.",
+      );
+    }
+  }
+  return parts.join(" ");
+}
+
+export const MEMES_TOOL_SYSTEM_PROMPT = memesSystemPrompt(true, false);
+
+export const MEMES_NO_WEB_SYSTEM_PROMPT = memesSystemPrompt(false, false);
 
 export interface AccumulatedToolCall {
   id: string;
@@ -70,7 +123,11 @@ export function accumulateToolCallDeltas(
     const idx =
       typeof d.index === "number" && d.index >= 0 ? d.index : acc.length;
     while (acc.length <= idx) {
-      acc.push({ id: "", type: "function", function: { name: "", arguments: "" } });
+      acc.push({
+        id: "",
+        type: "function",
+        function: { name: "", arguments: "" },
+      });
     }
     const slot = acc[idx];
     if (typeof d.id === "string" && d.id) slot.id = d.id;
@@ -139,12 +196,18 @@ export function shouldUseContextFallback(opts: {
   return questionNeedsWeb(opts.lastUserText);
 }
 
-export function toolStatusText(name: string, args: Record<string, any>): string {
+export function toolStatusText(
+  name: string,
+  args: Record<string, any>,
+): string {
   if (name === "web_search") {
     return `Mencari di SearXNG: ${String(args.query ?? "").slice(0, 80)}`;
   }
   if (name === "read_url") {
     return `Membaca halaman: ${String(args.url ?? "").slice(0, 80)}`;
+  }
+  if (name === "run_command") {
+    return "Menunggu persetujuan perintah";
   }
   return `Menjalankan tool: ${name}`;
 }

@@ -14,6 +14,7 @@
 
 - **Automated Model Discovery:** Automatically fetches and synchronizes model lists from any configured OpenAI-compatible endpoint with a 5-minute caching layer and built-in fallbacks.
 - **Web Search Tool Call:** The model is plain; Memes sets the tools. With Search ON and a provider configured (self-hosted SearXNG, Exa, or Tavily, with automatic fallback), Memes sends `web_search`/`read_url` tool definitions, the model requests a tool call, Memes executes it against SearXNG and returns the result to the model (max 4 tool rounds, sources shown clickable). Search OFF or no provider configured means no tools are sent and the model has no web access. If an endpoint rejects tools or the model never calls one for a web question, Memes falls back to context injection and says so in the status line.
+- **Terminal Tool Call (Altare Sandbox):** With the Terminal toggle ON (default OFF) and the `MEMES_AGENT_SSH_*` env configured, Memes also offers `run_command(command, purpose)`. The tool loop stops at every command: an approval card shows the exact command and its purpose, and nothing runs until the user taps **Izinkan sekali** (Tolak returns a rejection tool result and the model continues without executing). Approved commands SSH to Altare and always run through `/home/memes-agent/run-sandboxed.sh` (30s timeout, output truncated to 8,000 chars, exit code returned, audit-logged). A hard server-side blocklist refuses touching other Altare services (9router, blast, CloudPanel wrapper, ZeroClaw, muwan-assistant, SearXNG, service config/token/password/secret, kill/systemctl/sudo, local service ports, metadata IP, fork bombs, `rm -rf /`) even after approval; everything else is free. Web and terminal tools share the same max 4 tool rounds.
 - **Secure Server-Side URL Reader:** Parses and extracts content from linked URLs server-side (up to 3 URLs, 200 KB, 8,000 characters) protected by robust SSRF guards that block private IPs, localhost, and unsafe redirects.
 - **"Memes Bebas" Custom Presets:** Pre-configured with Indonesian localized system prompts and flexible model handling aligned with global and default parameters.
 - **Multi-Endpoint Management:** Configure and switch between multiple API endpoints (name, base URL, API key) dynamically stored locally in your browser.
@@ -89,6 +90,12 @@ Ensure you have **Yarn** and **Node.js** (v18+) installed.
    `CUSTOM_MODELS` are optional — API keys and endpoints are configured
    in the in-app Settings and stored locally in your browser
    (multi-endpoint supported). For local dev you can start from the
+   Terminal tool (optional): set `MEMES_AGENT_SSH_HOST`,
+   `MEMES_AGENT_SSH_PORT` (default 22), `MEMES_AGENT_SSH_USER`,
+   `MEMES_AGENT_SSH_KEY` (PEM with literal `\n`, or base64 of the PEM),
+   and `MEMES_AGENT_HOST_KEY` (`SHA256:...` host-key fingerprint pinning)
+   to enable `run_command` on the Altare sandbox; it still needs the
+   in-app Terminal toggle ON plus per-command user approval.
    template:
    ```bash
    cp .env.template .env
