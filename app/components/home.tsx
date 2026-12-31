@@ -6,6 +6,8 @@ import { useEffect, useState } from "react";
 import styles from "./home.module.scss";
 
 import LoadingIcon from "../icons/three-dots.svg";
+import MenuIcon from "../icons/menu.svg";
+import CloseIcon from "../icons/close.svg";
 
 import { getCSSVar, useMobileScreen } from "../utils";
 
@@ -173,6 +175,11 @@ function Screen() {
   const isSdNew = location.pathname === Path.SdNew;
 
   const isMobileScreen = useMobileScreen();
+  // Memes: di HP sidebar awalnya tertutup, dibuka lewat tombol menu.
+  const [showMobileSidebar, setShowMobileSidebar] = useState(false);
+  useEffect(() => {
+    setShowMobileSidebar(false);
+  }, [location.pathname]);
   const shouldTightBorder =
     getClientConfig()?.isApp || (config.tightBorder && !isMobileScreen);
 
@@ -195,9 +202,21 @@ function Screen() {
       <>
         <SideBar
           className={clsx({
-            [styles["sidebar-show"]]: isHome,
+            [styles["sidebar-show"]]: isMobileScreen
+              ? showMobileSidebar
+              : isHome,
           })}
         />
+        {isMobileScreen && !isAuth && (
+          <button
+            type="button"
+            aria-label={showMobileSidebar ? "Tutup menu" : "Buka menu"}
+            className={styles["mobile-menu-button"]}
+            onClick={() => setShowMobileSidebar((v) => !v)}
+          >
+            {showMobileSidebar ? <CloseIcon /> : <MenuIcon />}
+          </button>
+        )}
         <WindowContent>
           <Routes>
             <Route path={Path.Home} element={<Chat />} />

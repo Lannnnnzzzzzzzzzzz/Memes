@@ -7,14 +7,14 @@ const tw = {
   WIP: "此功能仍在開發中……",
   Error: {
     Unauthorized: isApp
-      ? `😆 對話遇到了一些問題，不用慌:
-    \\ 1️⃣ 想要無須設定開箱即用，[點選這裡立刻開啟對話 🚀](${SAAS_CHAT_UTM_URL})
-    \\ 2️⃣ 如果你想消耗自己的 OpenAI 資源，點選[這裡](/#/settings)修改設定 ⚙️`
-      : `😆 對話遇到了一些問題，不用慌:
-    \ 1️⃣ 想要無須設定開箱即用，[點選這裡立刻開啟對話 🚀](${SAAS_CHAT_UTM_URL})
-    \ 2️⃣ 如果你正在使用私有部署版本，點選[這裡](/#/auth)輸入存取金鑰 🔑
-    \ 3️⃣ 如果你想消耗自己的 OpenAI 資源，點選[這裡](/#/settings)修改設定 ⚙️
- `,
+      ? `對話遇到了一些問題，不用慌:
+    \\  想要無須設定開箱即用，[點選這裡立刻開啟對話 ](${SAAS_CHAT_UTM_URL})
+    \\  如果你想消耗自己的 OpenAI 資源，點選[這裡](/#/settings)修改設定`
+      : `對話遇到了一些問題，不用慌:
+    \  想要無須設定開箱即用，[點選這裡立刻開啟對話 ](${SAAS_CHAT_UTM_URL})
+    \  如果你正在使用私有部署版本，點選[這裡](/#/auth)輸入存取金鑰 
+    \  如果你想消耗自己的 OpenAI 資源，點選[這裡](/#/settings)修改設定 
+`,
   },
 
   Auth: {
@@ -26,7 +26,7 @@ const tw = {
     Later: "稍候再說",
     Return: "返回",
     SaasTips: "設定太麻煩，想要立即使用",
-    TopTips: "🥳 Memes AI 首發優惠，立刻解鎖最新的大型語言模型",
+    TopTips: " Memes AI 首發優惠，立刻解鎖最新的大型語言模型",
   },
   ChatItem: {
     ChatItemCount: (count: number) => `${count} 則對話`,
@@ -165,7 +165,7 @@ const tw = {
       },
     },
     Lang: {
-      Name: "Language", // ATTENTION: if you wanna add a new translation, please do not translate this value, leave it as `Language`
+      Name: "Language", // ATTENTION: if you wanna add a new translation, please do not translate this value, leave it as`Language`
       All: "所有語言",
     },
     Avatar: "大頭貼",
@@ -300,8 +300,7 @@ const tw = {
       SaasStart: {
         Title: "使用 Memes AI",
         Label: "(性價比最高的方案)",
-        SubTitle:
-          "由 Memes 官方維護，無須設定開箱即用，支援最新的大型語言模型",
+        SubTitle: "由 Memes 官方維護，無須設定開箱即用，支援最新的大型語言模型",
         ChatNow: "立刻開始對話",
       },
 
@@ -555,4 +554,4 @@ export type LocaleType = typeof tw;
 export type PartialLocaleType = DeepPartial<typeof tw>;
 
 export default tw;
-// Translated by @chunkiuuu, feel free the submit new pr if there are typo/incorrect translations :D
+// Translated by @chunkiuuu, feel free the submit new pr if there are typo/incorrect translations:D

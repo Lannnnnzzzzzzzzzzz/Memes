@@ -9,13 +9,13 @@ const da: PartialLocaleType = {
   Error: {
     Unauthorized: isApp
       ? `Hov, der skete en fejl. Sådan kan du komme videre:
-       \\ 1️⃣ Er du ny her? [Tryk for at starte nu 🚀](${SAAS_CHAT_UTM_URL})
-       \\ 2️⃣ Vil du bruge dine egne OpenAI-nøgler? [Tryk her](/#/settings) for at ændre indstillinger ⚙️`
+       \\  Er du ny her? [Tryk for at starte nu ](${SAAS_CHAT_UTM_URL})
+       \\  Vil du bruge dine egne OpenAI-nøgler? [Tryk her](/#/settings) for at ændre indstillinger`
       : `Hov, der skete en fejl. Lad os løse det:
-       \\ 1️⃣ Er du ny her? [Tryk for at starte nu 🚀](${SAAS_CHAT_UTM_URL})
-       \\ 2️⃣ Bruger du en privat opsætning? [Tryk her](/#/auth) for at taste din nøgle 🔑
-       \\ 3️⃣ Vil du bruge dine egne OpenAI-nøgler? [Tryk her](/#/settings) for at ændre indstillinger ⚙️
-       `,
+       \\  Er du ny her? [Tryk for at starte nu ](${SAAS_CHAT_UTM_URL})
+       \\  Bruger du en privat opsætning? [Tryk her](/#/auth) for at taste din nøgle 
+       \\  Vil du bruge dine egne OpenAI-nøgler? [Tryk her](/#/settings) for at ændre indstillinger 
+`,
   },
   Auth: {
     Return: "Tilbage",
@@ -87,9 +87,7 @@ const da: PartialLocaleType = {
       if (submitKey === String(SubmitKey.Enter)) {
         inputHints += ", Shift + Enter for ny linje";
       }
-      return (
-        inputHints + ", / for at søge i prompts, : for at bruge kommandoer"
-      );
+      return inputHints + ", / for at søge i prompts,: for at bruge kommandoer";
     },
     Send: "Send",
     StartSpeak: "Start oplæsning",
@@ -371,7 +369,7 @@ const da: PartialLocaleType = {
         },
         Endpoint: {
           Title: "Adresse",
-          SubTitle: "Kan ikke ændres, se .env",
+          SubTitle: "Kan ikke ændres, se.env",
         },
       },
       Tencent: {
@@ -387,7 +385,7 @@ const da: PartialLocaleType = {
         },
         Endpoint: {
           Title: "Adresse",
-          SubTitle: "Kan ikke ændres, se .env",
+          SubTitle: "Kan ikke ændres, se.env",
         },
       },
       ByteDance: {

@@ -5,17 +5,17 @@ import { SAAS_CHAT_UTM_URL } from "@/app/constant";
 const isApp = !!getClientConfig()?.isApp;
 
 const no: PartialLocaleType = {
-  WIP: "Arbeid pågår ...",
+  WIP: "Arbeid pågår...",
   Error: {
     Unauthorized: isApp
-      ? `😆 Samtalen har støtt på noen problemer, ikke bekymre deg:
-    \\ 1️⃣ Hvis du vil starte uten konfigurasjon, [klikk her for å begynne å chatte umiddelbart 🚀](${SAAS_CHAT_UTM_URL})
-    \\ 2️⃣ Hvis du vil bruke dine egne OpenAI-ressurser, klikk [her](/#/settings) for å endre innstillingene ⚙️`
-      : `😆 Samtalen har støtt på noen problemer, ikke bekymre deg:
-    \ 1️⃣ Hvis du vil starte uten konfigurasjon, [klikk her for å begynne å chatte umiddelbart 🚀](${SAAS_CHAT_UTM_URL})
-    \ 2️⃣ Hvis du bruker en privat distribusjonsversjon, klikk [her](/#/auth) for å skrive inn tilgangsnøkkelen 🔑
-    \ 3️⃣ Hvis du vil bruke dine egne OpenAI-ressurser, klikk [her](/#/settings) for å endre innstillingene ⚙️
- `,
+      ? `Samtalen har støtt på noen problemer, ikke bekymre deg:
+    \\  Hvis du vil starte uten konfigurasjon, [klikk her for å begynne å chatte umiddelbart ](${SAAS_CHAT_UTM_URL})
+    \\  Hvis du vil bruke dine egne OpenAI-ressurser, klikk [her](/#/settings) for å endre innstillingene`
+      : `Samtalen har støtt på noen problemer, ikke bekymre deg:
+    \  Hvis du vil starte uten konfigurasjon, [klikk her for å begynne å chatte umiddelbart ](${SAAS_CHAT_UTM_URL})
+    \  Hvis du bruker en privat distribusjonsversjon, klikk [her](/#/auth) for å skrive inn tilgangsnøkkelen 
+    \  Hvis du vil bruke dine egne OpenAI-ressurser, klikk [her](/#/settings) for å endre innstillingene 
+`,
   },
   Auth: {
     Title: "Passord påkrevd",
@@ -27,8 +27,7 @@ const no: PartialLocaleType = {
     Return: "Tilbake",
     SaasTips:
       "Konfigurasjonen er for komplisert, jeg vil bruke det med en gang",
-    TopTips:
-      "🥳 Memes AI lanseringstilbud, lås opp de nyeste store modellene nå",
+    TopTips: " Memes AI lanseringstilbud, lås opp de nyeste store modellene nå",
   },
   ChatItem: {
     ChatItemCount: (count: number) => `${count} samtaler`,
@@ -88,7 +87,7 @@ const no: PartialLocaleType = {
         inputHints += "，Shift + Enter for linjeskift";
       }
       return (
-        inputHints + "，/ for å utløse autoutfylling, : for å utløse kommando"
+        inputHints + "，/ for å utløse autoutfylling,: for å utløse kommando"
       );
     },
     Send: "Send",
@@ -162,7 +161,7 @@ const no: PartialLocaleType = {
       },
     },
     Lang: {
-      Name: "Language", // ATTENTION: if you wanna add a new translation, please do not translate this value, leave it as `Language`
+      Name: "Language", // ATTENTION: if you wanna add a new translation, please do not translate this value, leave it as`Language`
       All: "Alle språk",
     },
     Avatar: "Profilbilde",
@@ -404,7 +403,7 @@ const no: PartialLocaleType = {
         Endpoint: {
           Title: "API-adresse",
           SubTitle:
-            "Støtter ikke egendefinerte konfigurasjoner. Se .env-konfigurasjon.",
+            "Støtter ikke egendefinerte konfigurasjoner. Se.env-konfigurasjon.",
         },
       },
       ByteDance: {

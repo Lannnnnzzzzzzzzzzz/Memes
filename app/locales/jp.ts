@@ -8,14 +8,14 @@ const jp: PartialLocaleType = {
   WIP: "この機能は開発中です",
   Error: {
     Unauthorized: isApp
-      ? `😆 会話中に問題が発生しましたが、心配しないでください:
-    \\ 1️⃣ 設定なしで始めたい場合は、[ここをクリックしてすぐにチャットを開始 🚀](${SAAS_CHAT_UTM_URL})
-    \\ 2️⃣ 自分のOpenAIリソースを使用したい場合は、[ここをクリックして](/#/settings)設定を変更してください ⚙️`
-      : `😆 会話中に問題が発生しましたが、心配しないでください:
-    \ 1️⃣ 設定なしで始めたい場合は、[ここをクリックしてすぐにチャットを開始 🚀](${SAAS_CHAT_UTM_URL})
-    \ 2️⃣ プライベートデプロイ版を使用している場合は、[ここをクリックして](/#/auth)アクセストークンを入力してください 🔑
-    \ 3️⃣ 自分のOpenAIリソースを使用したい場合は、[ここをクリックして](/#/settings)設定を変更してください ⚙️
- `,
+      ? `会話中に問題が発生しましたが、心配しないでください:
+    \\  設定なしで始めたい場合は、[ここをクリックしてすぐにチャットを開始 ](${SAAS_CHAT_UTM_URL})
+    \\  自分のOpenAIリソースを使用したい場合は、[ここをクリックして](/#/settings)設定を変更してください`
+      : `会話中に問題が発生しましたが、心配しないでください:
+    \  設定なしで始めたい場合は、[ここをクリックしてすぐにチャットを開始 ](${SAAS_CHAT_UTM_URL})
+    \  プライベートデプロイ版を使用している場合は、[ここをクリックして](/#/auth)アクセストークンを入力してください 
+    \  自分のOpenAIリソースを使用したい場合は、[ここをクリックして](/#/settings)設定を変更してください 
+`,
   },
   Auth: {
     Title: "パスワードが必要です",
@@ -26,7 +26,7 @@ const jp: PartialLocaleType = {
     Later: "後で",
     Return: "戻る",
     SaasTips: "設定が面倒すぎる、すぐに使いたい",
-    TopTips: "🥳 Memes AIの発売特典で、最新の大規模モデルを今すぐアンロック",
+    TopTips: " Memes AIの発売特典で、最新の大規模モデルを今すぐアンロック",
   },
   ChatItem: {
     ChatItemCount: (count: number) => `${count}件の会話`,
@@ -156,7 +156,7 @@ const jp: PartialLocaleType = {
       },
     },
     Lang: {
-      Name: "Language", // ATTENTION: if you wanna add a new translation, please do not translate this value, leave it as `Language`
+      Name: "Language", // ATTENTION: if you wanna add a new translation, please do not translate this value, leave it as`Language`
       All: "すべての言語",
     },
     Avatar: "アバター",

@@ -8,13 +8,13 @@ const id: PartialLocaleType = {
   WIP: "Coming Soon...",
   Error: {
     Unauthorized: isApp
-      ? `😆 Percakapan mengalami beberapa masalah, tidak perlu khawatir:
-   \\ 1️⃣ Jika Anda ingin memulai tanpa konfigurasi, [klik di sini untuk mulai mengobrol segera 🚀](${SAAS_CHAT_UTM_URL})
-   \\ 2️⃣ Jika Anda ingin menggunakan sumber daya OpenAI Anda sendiri, klik [di sini](/#/settings) untuk mengubah pengaturan ⚙️`
-      : `😆 Percakapan mengalami beberapa masalah, tidak perlu khawatir:
-   \ 1️⃣ Jika Anda ingin memulai tanpa konfigurasi, [klik di sini untuk mulai mengobrol segera 🚀](${SAAS_CHAT_UTM_URL})
-   \ 2️⃣ Jika Anda menggunakan versi penyebaran pribadi, klik [di sini](/#/auth) untuk memasukkan kunci akses 🔑
-   \ 3️⃣ Jika Anda ingin menggunakan sumber daya OpenAI Anda sendiri, klik [di sini](/#/settings) untuk mengubah pengaturan ⚙️
+      ? `Percakapan mengalami beberapa masalah, tidak perlu khawatir:
+   \\  Jika Anda ingin memulai tanpa konfigurasi, [klik di sini untuk mulai mengobrol segera ](${SAAS_CHAT_UTM_URL})
+   \\  Jika Anda ingin menggunakan sumber daya OpenAI Anda sendiri, klik [di sini](/#/settings) untuk mengubah pengaturan`
+      : `Percakapan mengalami beberapa masalah, tidak perlu khawatir:
+   \  Jika Anda ingin memulai tanpa konfigurasi, [klik di sini untuk mulai mengobrol segera ](${SAAS_CHAT_UTM_URL})
+   \  Jika Anda menggunakan versi penyebaran pribadi, klik [di sini](/#/auth) untuk memasukkan kunci akses 
+   \  Jika Anda ingin menggunakan sumber daya OpenAI Anda sendiri, klik [di sini](/#/settings) untuk mengubah pengaturan 
 `,
   },
   Auth: {
@@ -27,7 +27,7 @@ const id: PartialLocaleType = {
     Return: "Kembali",
     SaasTips: "Konfigurasi terlalu rumit, saya ingin menggunakannya segera",
     TopTips:
-      "🥳 Penawaran Peluncuran Memes AI, buka model besar terbaru sekarang",
+      " Penawaran Peluncuran Memes AI, buka model besar terbaru sekarang",
   },
   ChatItem: {
     ChatItemCount: (count: number) => `${count} percakapan`,
@@ -85,7 +85,7 @@ const id: PartialLocaleType = {
       if (submitKey === String(SubmitKey.Enter)) {
         inputHints += "，Shift + Enter untuk baris baru";
       }
-      return inputHints + "，/ untuk melengkapi, : untuk memicu perintah";
+      return inputHints + "，/ untuk melengkapi,: untuk memicu perintah";
     },
     Send: "Kirim",
     Config: {
@@ -158,7 +158,7 @@ const id: PartialLocaleType = {
       },
     },
     Lang: {
-      Name: "Language", // PERHATIAN: jika Anda ingin menambahkan terjemahan baru, harap jangan terjemahkan nilai ini, biarkan sebagai `Language`
+      Name: "Language", // PERHATIAN: jika Anda ingin menambahkan terjemahan baru, harap jangan terjemahkan nilai ini, biarkan sebagai`Language`
       All: "Semua Bahasa",
     },
     Avatar: "Avatar",
@@ -399,7 +399,7 @@ const id: PartialLocaleType = {
         },
         Endpoint: {
           Title: "Alamat Antarmuka",
-          SubTitle: "Tidak mendukung kustom, pergi ke .env untuk konfigurasi",
+          SubTitle: "Tidak mendukung kustom, pergi ke.env untuk konfigurasi",
         },
       },
       ByteDance: {

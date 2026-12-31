@@ -404,3 +404,16 @@ pre {
 .copyable {
   user-select: text;
 }
+
+/* Memes: tidak ada scroll horizontal di HP */
+html,
+body {
+  overflow-x: hidden;
+  max-width: 100vw;
+}
+
+@media only screen and (max-width: 600px) {
+  .window-header {
+    padding-left: 62px;
+  }
+}

@@ -8,14 +8,14 @@ const ko: PartialLocaleType = {
   WIP: "곧 출시 예정...",
   Error: {
     Unauthorized: isApp
-      ? `😆 대화 중 문제가 발생했습니다, 걱정하지 마세요:
-    \\ 1️⃣ 세팅 없이 시작하고 싶다면, [여기를 클릭하여 즉시 대화를 시작하세요 🚀](${SAAS_CHAT_UTM_URL})
-    \\ 2️⃣ 자신의 OpenAI 리소스를 사용하고 싶다면, [여기를 클릭하여](/#/settings) 설정을 수정하세요 ⚙️`
-      : `😆 대화 중 문제가 발생했습니다, 걱정하지 마세요:
-    \ 1️⃣ 세팅 없이 시작하고 싶다면, [여기를 클릭하여 즉시 대화를 시작하세요 🚀](${SAAS_CHAT_UTM_URL})
-    \ 2️⃣ 개인 배포 버전을 사용하고 있다면, [여기를 클릭하여](/#/auth) 접근 키를 입력하세요 🔑
-    \ 3️⃣ 자신의 OpenAI 리소스를 사용하고 싶다면, [여기를 클릭하여](/#/settings) 설정을 수정하세요 ⚙️
- `,
+      ? `대화 중 문제가 발생했습니다, 걱정하지 마세요:
+    \\  세팅 없이 시작하고 싶다면, [여기를 클릭하여 즉시 대화를 시작하세요 ](${SAAS_CHAT_UTM_URL})
+    \\  자신의 OpenAI 리소스를 사용하고 싶다면, [여기를 클릭하여](/#/settings) 설정을 수정하세요`
+      : `대화 중 문제가 발생했습니다, 걱정하지 마세요:
+    \  세팅 없이 시작하고 싶다면, [여기를 클릭하여 즉시 대화를 시작하세요 ](${SAAS_CHAT_UTM_URL})
+    \  개인 배포 버전을 사용하고 있다면, [여기를 클릭하여](/#/auth) 접근 키를 입력하세요 
+    \  자신의 OpenAI 리소스를 사용하고 싶다면, [여기를 클릭하여](/#/settings) 설정을 수정하세요 
+`,
   },
   Auth: {
     Title: "비밀번호 필요",
@@ -26,8 +26,7 @@ const ko: PartialLocaleType = {
     Later: "나중에 하기",
     Return: "돌아가기",
     SaasTips: "설정이 너무 복잡합니다. 즉시 사용하고 싶습니다.",
-    TopTips:
-      "🥳 Memes AI 출시 기념 할인: 지금 최신 대형 모델을 사용해보세요!",
+    TopTips: " Memes AI 출시 기념 할인: 지금 최신 대형 모델을 사용해보세요!",
   },
   ChatItem: {
     ChatItemCount: (count: number) => `${count} 개의 대화`,
@@ -413,7 +412,7 @@ const ko: PartialLocaleType = {
         },
         Endpoint: {
           Title: "엔드포인트 주소",
-          SubTitle: "커스터마이즈는 .env에서 설정",
+          SubTitle: "커스터마이즈는.env에서 설정",
         },
       },
       Tencent: {
@@ -429,7 +428,7 @@ const ko: PartialLocaleType = {
         },
         Endpoint: {
           Title: "엔드포인트 주소",
-          SubTitle: "지원되지 않음, .env에서 설정",
+          SubTitle: "지원되지 않음,.env에서 설정",
         },
       },
       ByteDance: {
@@ -654,7 +653,7 @@ const ko: PartialLocaleType = {
     Failed: "다운로드 실패.",
   },
   Context: {
-    Toast: (x: any) => ` ${x} 개의 프리셋 프롬프트 포함됨`,
+    Toast: (x: any) => `${x} 개의 프리셋 프롬프트 포함됨`,
     Edit: "현재 대화 설정",
     Add: "대화 추가",
     Clear: "컨텍스트가 지워졌습니다.",
@@ -734,7 +733,7 @@ const ko: PartialLocaleType = {
       Create: "새로 만들기",
     },
     Item: {
-      Info: (count: number) => ` ${count} 개의 프리셋 대화 포함`,
+      Info: (count: number) => `${count} 개의 프리셋 대화 포함`,
       Chat: "대화",
       View: "보기",
       Edit: "편집",

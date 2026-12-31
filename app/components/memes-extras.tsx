@@ -13,6 +13,52 @@ import { showToast } from "./ui-lib";
 const LIME = "#C8F04B";
 const LIME_TEXT = "#1a1a1a";
 
+
+// Ikon SVG inline satu bahasa: stroke 2, sudut membulat, currentColor.
+function SvgIcon(props: { children: React.ReactNode }) {
+  return (
+    <svg
+      width="14"
+      height="14"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      style={{ flexShrink: 0, verticalAlign: "-2px", filter: "none" }}
+    >
+      {props.children}
+    </svg>
+  );
+}
+const IconRefresh = () => (
+  <SvgIcon>
+    <path d="M21 12a9 9 0 1 1-2.64-6.36" />
+    <path d="M21 3v6h-6" />
+  </SvgIcon>
+);
+const IconBrain = () => (
+  <SvgIcon>
+    <path d="M12 5a3 3 0 1 0-5.2 2A3.5 3.5 0 0 0 5 13.5 3.5 3.5 0 0 0 8.5 20c1.2 0 2-.8 3.5-.8s2.3.8 3.5.8A3.5 3.5 0 0 0 19 13.5 3.5 3.5 0 0 0 17.2 7 3 3 0 1 0 12 5Z" />
+    <path d="M12 5v14" />
+  </SvgIcon>
+);
+const IconDownload = () => (
+  <SvgIcon>
+    <path d="M12 3v12" />
+    <path d="m7 11 5 5 5-5" />
+    <path d="M4 21h16" />
+  </SvgIcon>
+);
+const IconClose = () => (
+  <SvgIcon>
+    <path d="M18 6 6 18" />
+    <path d="m6 6 12 12" />
+  </SvgIcon>
+);
+
 function Chip(props: { text: string; onPick: (text: string) => void }) {
   const [hover, setHover] = useState(false);
   return (
@@ -27,7 +73,8 @@ function Chip(props: { text: string; onPick: (text: string) => void }) {
         background: hover ? LIME : "var(--white)",
         color: hover ? LIME_TEXT : "var(--black)",
         borderRadius: 999,
-        padding: "8px 14px",
+        padding: "10px 16px",
+        minHeight: 40,
         fontSize: 13,
         lineHeight: 1.35,
         cursor: "pointer",
@@ -89,7 +136,11 @@ function SmallButton(props: {
         background,
         color,
         borderRadius: 999,
-        padding: "5px 12px",
+        padding: "7px 14px",
+        minHeight: 36,
+        display: "inline-flex",
+        alignItems: "center",
+        gap: 6,
         fontSize: 12,
         lineHeight: 1.4,
         fontWeight: variant === "lime" || variant === "primary" ? 600 : 400,
@@ -126,7 +177,7 @@ export function MemesEmptyState({
         alignItems: "center",
         textAlign: "center",
         gap: 14,
-        padding: "32px 16px 24px",
+        padding: "24px 12px 16px",
         boxSizing: "border-box",
         width: "100%",
         color: "var(--black)",
@@ -139,7 +190,7 @@ export function MemesEmptyState({
           alt="Memes"
           onError={() => setLogoError(true)}
           style={{
-            width: "min(300px, 70vw)",
+            width: "min(260px, 64vw)",
             maxWidth: 300,
             height: "auto",
             display: "block",
@@ -281,9 +332,10 @@ export function MemesStatusBar({
     <div
       style={{
         display: "flex",
-        flexWrap: "wrap",
+        flexWrap: "nowrap",
         alignItems: "center",
-        gap: "6px 12px",
+        gap: "6px 10px",
+        overflow: "hidden",
         width: "100%",
         boxSizing: "border-box",
         padding: "6px 10px",
@@ -320,25 +372,33 @@ export function MemesStatusBar({
             overflow: "hidden",
             textOverflow: "ellipsis",
             whiteSpace: "nowrap",
-            maxWidth: "42vw",
+            maxWidth: "min(320px, 58vw)",
           }}
           title={endpointName?.trim() || undefined}
         >
           {endpointName?.trim() ? endpointName : "endpoint server/manual"}
         </span>
       </span>
-      <span style={{ opacity: 0.75 }}>
+      <span
+        style={{
+          opacity: 0.75,
+          overflow: "hidden",
+          textOverflow: "ellipsis",
+          whiteSpace: "nowrap",
+          minWidth: 0,
+        }}
+      >
         {estimated
-          ? `Token sesi ini: ±${formatted} (estimasi)`
-          : `Token sesi ini: ${formatted}`}
+          ? `Token: ±${formatted} (estimasi)`
+          : `Token: ${formatted}`}
       </span>
       <span style={{ flex: 1 }} />
       {canContinue && (
         <SmallButton variant="lime" onClick={onContinue}>
-          ↻ Lanjutkan
+          <IconRefresh /> Lanjutkan
         </SmallButton>
       )}
-      <SmallButton onClick={onOpenMemory}>🧠 Memori</SmallButton>
+      <SmallButton onClick={onOpenMemory}><IconBrain /> Memori</SmallButton>
     </div>
   );
 }
@@ -390,7 +450,7 @@ export function MemesMemoryPanel() {
         display: "flex",
         alignItems: "center",
         justifyContent: "center",
-        padding: 16,
+        padding: 10,
         boxSizing: "border-box",
       }}
     >
@@ -422,7 +482,7 @@ export function MemesMemoryPanel() {
             Memori percakapan
           </h2>
           <SmallButton variant="ghost" ariaLabel="Tutup" onClick={close}>
-            ✕
+            <IconClose />
           </SmallButton>
         </div>
 
@@ -589,7 +649,7 @@ export function MemesCanvasPanel() {
         top: 0,
         right: 0,
         bottom: 0,
-        width: "min(560px, 92vw)",
+        width: "min(560px, 100vw)",
         zIndex: 1001,
         display: "flex",
         flexDirection: "column",
@@ -632,14 +692,14 @@ export function MemesCanvasPanel() {
           variant="lime"
           onClick={() => downloadTextFile(canvas.filename, canvas.code)}
         >
-          ⬇ Unduh
+          <IconDownload /> Unduh
         </SmallButton>
         <SmallButton
           variant="ghost"
           ariaLabel="Tutup canvas"
           onClick={closeCanvas}
         >
-          ✕
+          <IconClose />
         </SmallButton>
       </div>
 

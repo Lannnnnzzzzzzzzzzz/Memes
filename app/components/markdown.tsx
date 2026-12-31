@@ -163,7 +163,7 @@ export function PreCode(props: { children: any }) {
               downloadTextFile(filename, code);
             }}
           >
-            ⬇ Unduh
+            Unduh
           </button>
           <button
             type="button"

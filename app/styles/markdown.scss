@@ -1172,3 +1172,24 @@
     opacity: 1;
   }
 }
+
+/* Memes: tombol blok kode nyaman disentuh di HP */
+@media only screen and (max-width: 600px) {
+  .markdown-body pre .memes-code-actions {
+    gap: 6px;
+  }
+  .markdown-body pre .memes-code-button {
+    min-height: 36px;
+    padding: 8px 14px;
+    font-size: 12px;
+  }
+  .markdown-body pre {
+    max-width: 100%;
+    overflow-x: auto;
+  }
+  .markdown-body table {
+    display: block;
+    max-width: 100%;
+    overflow-x: auto;
+  }
+}

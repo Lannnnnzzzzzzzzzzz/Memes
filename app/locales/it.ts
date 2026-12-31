@@ -8,14 +8,14 @@ const it: PartialLocaleType = {
   WIP: "Work in progress...",
   Error: {
     Unauthorized: isApp
-      ? `😆 La conversazione ha incontrato alcuni problemi, non preoccuparti:
-    \\ 1️⃣ Se vuoi iniziare senza configurazione, [clicca qui per iniziare a chattare immediatamente 🚀](${SAAS_CHAT_UTM_URL})
-    \\ 2️⃣ Se vuoi utilizzare le tue risorse OpenAI, clicca [qui](/#/settings) per modificare le impostazioni ⚙️`
-      : `😆 La conversazione ha incontrato alcuni problemi, non preoccuparti:
-    \ 1️⃣ Se vuoi iniziare senza configurazione, [clicca qui per iniziare a chattare immediatamente 🚀](${SAAS_CHAT_UTM_URL})
-    \ 2️⃣ Se stai utilizzando una versione di distribuzione privata, clicca [qui](/#/auth) per inserire la chiave di accesso 🔑
-    \ 3️⃣ Se vuoi utilizzare le tue risorse OpenAI, clicca [qui](/#/settings) per modificare le impostazioni ⚙️
- `,
+      ? `La conversazione ha incontrato alcuni problemi, non preoccuparti:
+    \\  Se vuoi iniziare senza configurazione, [clicca qui per iniziare a chattare immediatamente ](${SAAS_CHAT_UTM_URL})
+    \\  Se vuoi utilizzare le tue risorse OpenAI, clicca [qui](/#/settings) per modificare le impostazioni`
+      : `La conversazione ha incontrato alcuni problemi, non preoccuparti:
+    \  Se vuoi iniziare senza configurazione, [clicca qui per iniziare a chattare immediatamente ](${SAAS_CHAT_UTM_URL})
+    \  Se stai utilizzando una versione di distribuzione privata, clicca [qui](/#/auth) per inserire la chiave di accesso 
+    \  Se vuoi utilizzare le tue risorse OpenAI, clicca [qui](/#/settings) per modificare le impostazioni 
+`,
   },
   Auth: {
     Title: "Password richiesta",
@@ -28,7 +28,7 @@ const it: PartialLocaleType = {
     SaasTips:
       "La configurazione è troppo complicata, voglio usarlo immediatamente",
     TopTips:
-      "🥳 Offerta di lancio Memes AI, sblocca i più recenti modelli di grandi dimensioni",
+      " Offerta di lancio Memes AI, sblocca i più recenti modelli di grandi dimensioni",
   },
   ChatItem: {
     ChatItemCount: (count: number) => `${count} conversazioni`,
@@ -88,7 +88,7 @@ const it: PartialLocaleType = {
       }
       return (
         inputHints +
-        "，/ per attivare il completamento automatico, : per attivare il comando"
+        "，/ per attivare il completamento automatico,: per attivare il comando"
       );
     },
     Send: "Invia",
@@ -164,7 +164,7 @@ const it: PartialLocaleType = {
       },
     },
     Lang: {
-      Name: "Language", // ATTENZIONE: se vuoi aggiungere una nuova traduzione, non tradurre questo valore, lascialo come `Language`
+      Name: "Language", // ATTENZIONE: se vuoi aggiungere una nuova traduzione, non tradurre questo valore, lascialo come`Language`
       All: "Tutte le lingue",
     },
     Avatar: "Avatar",
@@ -410,8 +410,7 @@ const it: PartialLocaleType = {
         },
         Endpoint: {
           Title: "Indirizzo dell'interfaccia",
-          SubTitle:
-            "Non supporta configurazioni personalizzate, andare su .env",
+          SubTitle: "Non supporta configurazioni personalizzate, andare su.env",
         },
       },
       ByteDance: {

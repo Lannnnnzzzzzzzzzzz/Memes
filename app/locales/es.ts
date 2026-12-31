@@ -8,14 +8,14 @@ const es: PartialLocaleType = {
   WIP: "En construcción...",
   Error: {
     Unauthorized: isApp
-      ? `😆 La conversación encontró algunos problemas, no te preocupes:
-    \\ 1️⃣ Si deseas comenzar sin configuración, [haz clic aquí para empezar a chatear inmediatamente 🚀](${SAAS_CHAT_UTM_URL})
-    \\ 2️⃣ Si deseas usar tus propios recursos de OpenAI, haz clic [aquí](/#/settings) para modificar la configuración ⚙️`
-      : `😆 La conversación encontró algunos problemas, no te preocupes:
-    \ 1️⃣ Si deseas comenzar sin configuración, [haz clic aquí para empezar a chatear inmediatamente 🚀](${SAAS_CHAT_UTM_URL})
-    \ 2️⃣ Si estás utilizando una versión de implementación privada, haz clic [aquí](/#/auth) para ingresar la clave de acceso 🔑
-    \ 3️⃣ Si deseas usar tus propios recursos de OpenAI, haz clic [aquí](/#/settings) para modificar la configuración ⚙️
- `,
+      ? `La conversación encontró algunos problemas, no te preocupes:
+    \\  Si deseas comenzar sin configuración, [haz clic aquí para empezar a chatear inmediatamente ](${SAAS_CHAT_UTM_URL})
+    \\  Si deseas usar tus propios recursos de OpenAI, haz clic [aquí](/#/settings) para modificar la configuración`
+      : `La conversación encontró algunos problemas, no te preocupes:
+    \  Si deseas comenzar sin configuración, [haz clic aquí para empezar a chatear inmediatamente ](${SAAS_CHAT_UTM_URL})
+    \  Si estás utilizando una versión de implementación privada, haz clic [aquí](/#/auth) para ingresar la clave de acceso 
+    \  Si deseas usar tus propios recursos de OpenAI, haz clic [aquí](/#/settings) para modificar la configuración 
+`,
   },
   Auth: {
     Title: "Se requiere contraseña",
@@ -28,7 +28,7 @@ const es: PartialLocaleType = {
     SaasTips:
       "La configuración es demasiado complicada, quiero usarlo de inmediato",
     TopTips:
-      "🥳 Oferta de lanzamiento de Memes AI, desbloquea los últimos grandes modelos",
+      " Oferta de lanzamiento de Memes AI, desbloquea los últimos grandes modelos",
   },
   ChatItem: {
     ChatItemCount: (count: number) => `${count} conversaciones`,
@@ -164,7 +164,7 @@ const es: PartialLocaleType = {
       },
     },
     Lang: {
-      Name: "Language", // ATENCIÓN: si deseas agregar una nueva traducción, por favor no traduzcas este valor, déjalo como `Language`
+      Name: "Language", // ATENCIÓN: si deseas agregar una nueva traducción, por favor no traduzcas este valor, déjalo como`Language`
       All: "Todos los idiomas",
     },
     Avatar: "Avatar",
@@ -411,7 +411,7 @@ const es: PartialLocaleType = {
         Endpoint: {
           Title: "Dirección del endpoint",
           SubTitle:
-            "No admite personalización, dirígete a .env para configurarlo",
+            "No admite personalización, dirígete a.env para configurarlo",
         },
       },
       ByteDance: {

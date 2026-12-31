@@ -8,14 +8,14 @@ const cs: PartialLocaleType = {
   WIP: "V přípravě...",
   Error: {
     Unauthorized: isApp
-      ? `😆 Rozhovor narazil na nějaké problémy, nebojte se:
-    \\ 1️⃣ Pokud chcete začít bez konfigurace, [klikněte sem pro okamžitý začátek chatu 🚀](${SAAS_CHAT_UTM_URL})
-    \\ 2️⃣ Pokud chcete využít své vlastní zdroje OpenAI, klikněte [sem](/#/settings) a upravte nastavení ⚙️`
-      : `😆 Rozhovor narazil na nějaké problémy, nebojte se:
-    \ 1️⃣ Pokud chcete začít bez konfigurace, [klikněte sem pro okamžitý začátek chatu 🚀](${SAAS_CHAT_UTM_URL})
-    \ 2️⃣ Pokud používáte verzi soukromého nasazení, klikněte [sem](/#/auth) a zadejte přístupový klíč 🔑
-    \ 3️⃣ Pokud chcete využít své vlastní zdroje OpenAI, klikněte [sem](/#/settings) a upravte nastavení ⚙️
- `,
+      ? `Rozhovor narazil na nějaké problémy, nebojte se:
+    \\  Pokud chcete začít bez konfigurace, [klikněte sem pro okamžitý začátek chatu ](${SAAS_CHAT_UTM_URL})
+    \\  Pokud chcete využít své vlastní zdroje OpenAI, klikněte [sem](/#/settings) a upravte nastavení`
+      : `Rozhovor narazil na nějaké problémy, nebojte se:
+    \  Pokud chcete začít bez konfigurace, [klikněte sem pro okamžitý začátek chatu ](${SAAS_CHAT_UTM_URL})
+    \  Pokud používáte verzi soukromého nasazení, klikněte [sem](/#/auth) a zadejte přístupový klíč 
+    \  Pokud chcete využít své vlastní zdroje OpenAI, klikněte [sem](/#/settings) a upravte nastavení 
+`,
   },
   Auth: {
     Title: "Potřebné heslo",
@@ -27,7 +27,7 @@ const cs: PartialLocaleType = {
     Return: "Návrat",
     SaasTips: "Konfigurace je příliš složitá, chci okamžitě začít používat",
     TopTips:
-      "🥳 Uvítací nabídka Memes AI, okamžitě odemkněte nejnovější velké modely",
+      " Uvítací nabídka Memes AI, okamžitě odemkněte nejnovější velké modely",
   },
   ChatItem: {
     ChatItemCount: (count: number) => `${count} konverzací`,
@@ -85,7 +85,7 @@ const cs: PartialLocaleType = {
       if (submitKey === String(SubmitKey.Enter)) {
         inputHints += "，Shift + Enter pro nový řádek";
       }
-      return inputHints + "，/ pro doplnění, : pro příkaz";
+      return inputHints + "，/ pro doplnění,: pro příkaz";
     },
     Send: "Odeslat",
     Config: {
@@ -157,7 +157,7 @@ const cs: PartialLocaleType = {
       },
     },
     Lang: {
-      Name: "Language", // POZOR: pokud chcete přidat nový překlad, prosím, nechte tuto hodnotu jako `Language`
+      Name: "Language", // POZOR: pokud chcete přidat nový překlad, prosím, nechte tuto hodnotu jako`Language`
       All: "Všechny jazyky",
     },
     Avatar: "Profilový obrázek",
@@ -398,7 +398,7 @@ const cs: PartialLocaleType = {
         Endpoint: {
           Title: "Adresa rozhraní",
           SubTitle:
-            "Nepodporuje vlastní nastavení, přejděte na .env konfiguraci",
+            "Nepodporuje vlastní nastavení, přejděte na.env konfiguraci",
         },
       },
       ByteDance: {

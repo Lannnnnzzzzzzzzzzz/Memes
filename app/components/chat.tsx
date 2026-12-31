@@ -14,7 +14,6 @@ import BrainIcon from "../icons/brain.svg";
 import RenameIcon from "../icons/rename.svg";
 import EditIcon from "../icons/rename.svg";
 import ExportIcon from "../icons/share.svg";
-import ReturnIcon from "../icons/return.svg";
 import CopyIcon from "../icons/copy.svg";
 import SpeakIcon from "../icons/speak.svg";
 import SpeakStopIcon from "../icons/speak-stop.svg";
@@ -34,6 +33,8 @@ import ConfirmIcon from "../icons/confirm.svg";
 import CloseIcon from "../icons/close.svg";
 import CancelIcon from "../icons/cancel.svg";
 import ImageIcon from "../icons/image.svg";
+import SearchIcon from "../icons/search.svg";
+import PaperclipIcon from "../icons/paperclip.svg";
 
 import LightIcon from "../icons/light.svg";
 import DarkIcon from "../icons/dark.svg";
@@ -640,7 +641,7 @@ export function ChatActions(props: {
             accessStore.update((a) => (a.memesSearch = !a.memesSearch))
           }
           text={accessStore.memesSearch ? "Search: ON" : "Search"}
-          icon={<span style={{ fontSize: 14 }}>🔍</span>}
+          icon={<SearchIcon />}
         />
         {showUploadImage && (
           <ChatAction
@@ -652,7 +653,7 @@ export function ChatActions(props: {
         <ChatAction
           onClick={props.uploadDoc}
           text="Dokumen"
-          icon={<span style={{ fontSize: 14 }}>📎</span>}
+          icon={<PaperclipIcon />}
         />
         <ChatAction
           onClick={nextTheme}
@@ -950,25 +951,25 @@ export function ShortcutKeyModal(props: { onClose: () => void }) {
   const shortcuts = [
     {
       title: Locale.Chat.ShortcutKey.newChat,
-      keys: isMac ? ["⌘", "Shift", "O"] : ["Ctrl", "Shift", "O"],
+      keys: isMac ? ["Cmd", "Shift", "O"] : ["Ctrl", "Shift", "O"],
     },
     { title: Locale.Chat.ShortcutKey.focusInput, keys: ["Shift", "Esc"] },
     {
       title: Locale.Chat.ShortcutKey.copyLastCode,
-      keys: isMac ? ["⌘", "Shift", ";"] : ["Ctrl", "Shift", ";"],
+      keys: isMac ? ["Cmd", "Shift", ";"] : ["Ctrl", "Shift", ";"],
     },
     {
       title: Locale.Chat.ShortcutKey.copyLastMessage,
-      keys: isMac ? ["⌘", "Shift", "C"] : ["Ctrl", "Shift", "C"],
+      keys: isMac ? ["Cmd", "Shift", "C"] : ["Ctrl", "Shift", "C"],
     },
     {
       title: Locale.Chat.ShortcutKey.showShortcutKey,
-      keys: isMac ? ["⌘", "/"] : ["Ctrl", "/"],
+      keys: isMac ? ["Cmd", "/"] : ["Ctrl", "/"],
     },
     {
       title: Locale.Chat.ShortcutKey.clearContext,
       keys: isMac
-        ? ["⌘", "Shift", "backspace"]
+        ? ["Cmd", "Shift", "backspace"]
         : ["Ctrl", "Shift", "backspace"],
     },
   ];
@@ -1755,18 +1756,6 @@ function _Chat() {
     <>
       <div className={styles.chat} key={session.id}>
         <div className="window-header" data-tauri-drag-region>
-          {isMobileScreen && (
-            <div className="window-actions">
-              <div className={"window-action-button"}>
-                <IconButton
-                  icon={<ReturnIcon />}
-                  bordered
-                  title={Locale.Chat.Actions.ChatList}
-                  onClick={() => navigate(Path.Home)}
-                />
-              </div>
-            </div>
-          )}
 
           <div
             className={clsx("window-header-title", styles["chat-body-title"])}
@@ -2202,20 +2191,29 @@ function _Chat() {
                         fontSize: 12,
                         border: "1px solid var(--border-in-light)",
                         borderRadius: 999,
-                        padding: "2px 10px",
+                        padding: "6px 12px",
+                        display: "inline-flex",
+                        alignItems: "center",
+                        gap: 6,
+                        maxWidth: "100%",
+                        overflow: "hidden",
+                        textOverflow: "ellipsis",
+                        whiteSpace: "nowrap",
                       }}
                     >
-                      📎 {d.name}{" "}
+                      <PaperclipIcon /> {d.name}{" "}
                       <a
                         href="#"
+                        aria-label={`Hapus lampiran ${d.name}`}
                         onClick={(e) => {
                           e.preventDefault();
                           setAttachDocs(
                             attachDocs.filter((_, i) => i !== index),
                           );
                         }}
+                        style={{ display: "inline-flex", verticalAlign: "middle" }}
                       >
-                        ✕
+                        <CloseIcon />
                       </a>
                     </span>
                   ))}

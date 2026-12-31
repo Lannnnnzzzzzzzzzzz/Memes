@@ -8,14 +8,14 @@ const de: PartialLocaleType = {
   WIP: "In Bearbeitung...",
   Error: {
     Unauthorized: isApp
-      ? `😆 Das Gespräch hatte einige Probleme, keine Sorge:
-    \\ 1️⃣ Wenn du ohne Konfiguration sofort starten möchtest, [klicke hier, um sofort zu chatten 🚀](${SAAS_CHAT_UTM_URL})
-    \\ 2️⃣ Wenn du deine eigenen OpenAI-Ressourcen verwenden möchtest, klicke [hier](/#/settings), um die Einstellungen zu ändern ⚙️`
-      : `😆 Das Gespräch hatte einige Probleme, keine Sorge:
-    \ 1️⃣ Wenn du ohne Konfiguration sofort starten möchtest, [klicke hier, um sofort zu chatten 🚀](${SAAS_CHAT_UTM_URL})
-    \ 2️⃣ Wenn du eine private Bereitstellung verwendest, klicke [hier](/#/auth), um den Zugriffsschlüssel einzugeben 🔑
-    \ 3️⃣ Wenn du deine eigenen OpenAI-Ressourcen verwenden möchtest, klicke [hier](/#/settings), um die Einstellungen zu ändern ⚙️
- `,
+      ? `Das Gespräch hatte einige Probleme, keine Sorge:
+    \\  Wenn du ohne Konfiguration sofort starten möchtest, [klicke hier, um sofort zu chatten ](${SAAS_CHAT_UTM_URL})
+    \\  Wenn du deine eigenen OpenAI-Ressourcen verwenden möchtest, klicke [hier](/#/settings), um die Einstellungen zu ändern`
+      : `Das Gespräch hatte einige Probleme, keine Sorge:
+    \  Wenn du ohne Konfiguration sofort starten möchtest, [klicke hier, um sofort zu chatten ](${SAAS_CHAT_UTM_URL})
+    \  Wenn du eine private Bereitstellung verwendest, klicke [hier](/#/auth), um den Zugriffsschlüssel einzugeben 
+    \  Wenn du deine eigenen OpenAI-Ressourcen verwenden möchtest, klicke [hier](/#/settings), um die Einstellungen zu ändern 
+`,
   },
   Auth: {
     Title: "Passwort erforderlich",
@@ -28,7 +28,7 @@ const de: PartialLocaleType = {
     SaasTips:
       "Die Konfiguration ist zu kompliziert, ich möchte es sofort nutzen",
     TopTips:
-      "🥳 Memes AI Einführungsangebot, schalte jetzt die neuesten großen Modelle frei",
+      " Memes AI Einführungsangebot, schalte jetzt die neuesten großen Modelle frei",
   },
   ChatItem: {
     ChatItemCount: (count: number) => `${count} Gespräche`,
@@ -86,7 +86,7 @@ const de: PartialLocaleType = {
       if (submitKey === String(SubmitKey.Enter)) {
         inputHints += "，Shift + Enter für Zeilenumbruch";
       }
-      return inputHints + "，/ für Autovervollständigung, : für Befehle";
+      return inputHints + "，/ für Autovervollständigung,: für Befehle";
     },
     Send: "Senden",
     Config: {
@@ -160,7 +160,7 @@ const de: PartialLocaleType = {
       },
     },
     Lang: {
-      Name: "Sprache", // ACHTUNG: Wenn Sie eine neue Übersetzung hinzufügen möchten, übersetzen Sie diesen Wert bitte nicht, lassen Sie ihn als `Sprache`
+      Name: "Sprache", // ACHTUNG: Wenn Sie eine neue Übersetzung hinzufügen möchten, übersetzen Sie diesen Wert bitte nicht, lassen Sie ihn als`Sprache`
       All: "Alle Sprachen",
     },
     Avatar: "Avatar",
@@ -408,7 +408,7 @@ const de: PartialLocaleType = {
         Endpoint: {
           Title: "Schnittstellenadresse",
           SubTitle:
-            "Keine benutzerdefinierten Adressen unterstützen, konfigurieren Sie in .env",
+            "Keine benutzerdefinierten Adressen unterstützen, konfigurieren Sie in.env",
         },
       },
       ByteDance: {

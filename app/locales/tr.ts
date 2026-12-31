@@ -8,14 +8,14 @@ const tr: PartialLocaleType = {
   WIP: "Çalışma devam ediyor...",
   Error: {
     Unauthorized: isApp
-      ? `😆 Sohbet bazı sorunlarla karşılaştı, endişelenmeyin:
-    \\ 1️⃣ Eğer sıfır yapılandırma ile başlamak istiyorsanız, [buraya tıklayarak hemen sohbete başlayın 🚀](${SAAS_CHAT_UTM_URL})
-    \\ 2️⃣ Kendi OpenAI kaynaklarınızı kullanmak istiyorsanız, [buraya tıklayarak](/#/settings) ayarları değiştirin ⚙️`
-      : `😆 Sohbet bazı sorunlarla karşılaştı, endişelenmeyin:
-    \ 1️⃣ Eğer sıfır yapılandırma ile başlamak istiyorsanız, [buraya tıklayarak hemen sohbete başlayın 🚀](${SAAS_CHAT_UTM_URL})
-    \ 2️⃣ Eğer özel dağıtım sürümü kullanıyorsanız, [buraya tıklayarak](/#/auth) erişim anahtarını girin 🔑
-    \ 3️⃣ Kendi OpenAI kaynaklarınızı kullanmak istiyorsanız, [buraya tıklayarak](/#/settings) ayarları değiştirin ⚙️
- `,
+      ? `Sohbet bazı sorunlarla karşılaştı, endişelenmeyin:
+    \\  Eğer sıfır yapılandırma ile başlamak istiyorsanız, [buraya tıklayarak hemen sohbete başlayın ](${SAAS_CHAT_UTM_URL})
+    \\  Kendi OpenAI kaynaklarınızı kullanmak istiyorsanız, [buraya tıklayarak](/#/settings) ayarları değiştirin`
+      : `Sohbet bazı sorunlarla karşılaştı, endişelenmeyin:
+    \  Eğer sıfır yapılandırma ile başlamak istiyorsanız, [buraya tıklayarak hemen sohbete başlayın ](${SAAS_CHAT_UTM_URL})
+    \  Eğer özel dağıtım sürümü kullanıyorsanız, [buraya tıklayarak](/#/auth) erişim anahtarını girin 
+    \  Kendi OpenAI kaynaklarınızı kullanmak istiyorsanız, [buraya tıklayarak](/#/settings) ayarları değiştirin 
+`,
   },
   Auth: {
     Title: "Şifre Gerekli",
@@ -26,8 +26,7 @@ const tr: PartialLocaleType = {
     Later: "Sonra",
     Return: "Geri",
     SaasTips: "Ayarlar çok karmaşık, hemen kullanmak istiyorum",
-    TopTips:
-      "🥳 Memes AI lansman teklifi, en son büyük modelleri şimdi açın",
+    TopTips: " Memes AI lansman teklifi, en son büyük modelleri şimdi açın",
   },
   ChatItem: {
     ChatItemCount: (count: number) => `${count} konuşma`,
@@ -85,7 +84,7 @@ const tr: PartialLocaleType = {
       if (submitKey === String(SubmitKey.Enter)) {
         inputHints += " Shift + Enter satır sonu için";
       }
-      return inputHints + " / tamamlama için, : komutlar için";
+      return inputHints + " / tamamlama için,: komutlar için";
     },
     Send: "Gönder",
     Config: {
@@ -158,7 +157,7 @@ const tr: PartialLocaleType = {
       },
     },
     Lang: {
-      Name: "Language", // Dikkat: yeni bir çeviri eklemek isterseniz, bu değeri çevirmeyin, `Language` olarak bırakın
+      Name: "Language", // Dikkat: yeni bir çeviri eklemek isterseniz, bu değeri çevirmeyin,`Language`olarak bırakın
       All: "Tüm diller",
     },
     Avatar: "Profil Resmi",
@@ -402,7 +401,7 @@ const tr: PartialLocaleType = {
         },
         Endpoint: {
           Title: "API Adresi",
-          SubTitle: "Özelleştirilmiş yapılandırma için .env'ye gidin",
+          SubTitle: "Özelleştirilmiş yapılandırma için.env'ye gidin",
         },
       },
       ByteDance: {

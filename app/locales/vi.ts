@@ -8,14 +8,14 @@ const vi: PartialLocaleType = {
   WIP: "Sắp ra mắt...",
   Error: {
     Unauthorized: isApp
-      ? `😆 Cuộc trò chuyện gặp một số vấn đề, đừng lo lắng:
-    \\ 1️⃣ Nếu bạn muốn bắt đầu mà không cần cấu hình, [nhấp vào đây để bắt đầu trò chuyện ngay lập tức 🚀](${SAAS_CHAT_UTM_URL})
-    \\ 2️⃣ Nếu bạn muốn sử dụng tài nguyên OpenAI của riêng mình, hãy nhấp [vào đây](/#/settings) để thay đổi cài đặt ⚙️`
-      : `😆 Cuộc trò chuyện gặp một số vấn đề, đừng lo lắng:
-    \ 1️⃣ Nếu bạn muốn bắt đầu mà không cần cấu hình, [nhấp vào đây để bắt đầu trò chuyện ngay lập tức 🚀](${SAAS_CHAT_UTM_URL})
-    \ 2️⃣ Nếu bạn đang sử dụng phiên bản triển khai riêng, hãy nhấp [vào đây](/#/auth) để nhập khóa truy cập 🔑
-    \ 3️⃣ Nếu bạn muốn sử dụng tài nguyên OpenAI của riêng mình, hãy nhấp [vào đây](/#/settings) để thay đổi cài đặt ⚙️
- `,
+      ? `Cuộc trò chuyện gặp một số vấn đề, đừng lo lắng:
+    \\  Nếu bạn muốn bắt đầu mà không cần cấu hình, [nhấp vào đây để bắt đầu trò chuyện ngay lập tức ](${SAAS_CHAT_UTM_URL})
+    \\  Nếu bạn muốn sử dụng tài nguyên OpenAI của riêng mình, hãy nhấp [vào đây](/#/settings) để thay đổi cài đặt`
+      : `Cuộc trò chuyện gặp một số vấn đề, đừng lo lắng:
+    \  Nếu bạn muốn bắt đầu mà không cần cấu hình, [nhấp vào đây để bắt đầu trò chuyện ngay lập tức ](${SAAS_CHAT_UTM_URL})
+    \  Nếu bạn đang sử dụng phiên bản triển khai riêng, hãy nhấp [vào đây](/#/auth) để nhập khóa truy cập 
+    \  Nếu bạn muốn sử dụng tài nguyên OpenAI của riêng mình, hãy nhấp [vào đây](/#/settings) để thay đổi cài đặt 
+`,
   },
   Auth: {
     Title: "Cần mật khẩu",
@@ -27,7 +27,7 @@ const vi: PartialLocaleType = {
     Return: "Trở lại",
     SaasTips: "Cấu hình quá phức tạp, tôi muốn sử dụng ngay lập tức",
     TopTips:
-      "🥳 Ưu đãi ra mắt Memes AI, mở khóa các mô hình lớn mới nhất ngay bây giờ",
+      " Ưu đãi ra mắt Memes AI, mở khóa các mô hình lớn mới nhất ngay bây giờ",
   },
   ChatItem: {
     ChatItemCount: (count: number) => `${count} cuộc trò chuyện`,
@@ -85,7 +85,7 @@ const vi: PartialLocaleType = {
       if (submitKey === String(SubmitKey.Enter)) {
         inputHints += "，Shift + Enter xuống dòng";
       }
-      return inputHints + "，/ kích hoạt hoàn chỉnh, : kích hoạt lệnh";
+      return inputHints + "，/ kích hoạt hoàn chỉnh,: kích hoạt lệnh";
     },
     Send: "Gửi",
     Config: {
@@ -157,7 +157,7 @@ const vi: PartialLocaleType = {
       },
     },
     Lang: {
-      Name: "Language", // CHÚ Ý: nếu bạn muốn thêm một bản dịch mới, vui lòng không dịch giá trị này, để nó là `Language`
+      Name: "Language", // CHÚ Ý: nếu bạn muốn thêm một bản dịch mới, vui lòng không dịch giá trị này, để nó là`Language`
       All: "Tất cả ngôn ngữ",
     },
     Avatar: "Hình đại diện",
@@ -397,7 +397,7 @@ const vi: PartialLocaleType = {
         },
         Endpoint: {
           Title: "Địa chỉ giao diện",
-          SubTitle: "Không hỗ trợ tùy chỉnh, hãy cấu hình trong .env",
+          SubTitle: "Không hỗ trợ tùy chỉnh, hãy cấu hình trong.env",
         },
       },
       ByteDance: {

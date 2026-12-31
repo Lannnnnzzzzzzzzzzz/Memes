@@ -8,13 +8,13 @@ const pt: PartialLocaleType = {
   WIP: "Em breve...",
   Error: {
     Unauthorized: isApp
-      ? `😆 A conversa encontrou alguns problemas, não se preocupe:
-   \\ 1️⃣ Se você quiser começar sem configuração, [clique aqui para começar a conversar imediatamente 🚀](${SAAS_CHAT_UTM_URL})
-   \\ 2️⃣ Se você deseja usar seus próprios recursos OpenAI, clique [aqui](/#/settings) para modificar as configurações ⚙️`
-      : `😆 A conversa encontrou alguns problemas, não se preocupe:
-   \ 1️⃣ Se você quiser começar sem configuração, [clique aqui para começar a conversar imediatamente 🚀](${SAAS_CHAT_UTM_URL})
-   \ 2️⃣ Se você estiver usando uma versão de implantação privada, clique [aqui](/#/auth) para inserir a chave de acesso 🔑
-   \ 3️⃣ Se você deseja usar seus próprios recursos OpenAI, clique [aqui](/#/settings) para modificar as configurações ⚙️
+      ? `A conversa encontrou alguns problemas, não se preocupe:
+   \\  Se você quiser começar sem configuração, [clique aqui para começar a conversar imediatamente ](${SAAS_CHAT_UTM_URL})
+   \\  Se você deseja usar seus próprios recursos OpenAI, clique [aqui](/#/settings) para modificar as configurações`
+      : `A conversa encontrou alguns problemas, não se preocupe:
+   \  Se você quiser começar sem configuração, [clique aqui para começar a conversar imediatamente ](${SAAS_CHAT_UTM_URL})
+   \  Se você estiver usando uma versão de implantação privada, clique [aqui](/#/auth) para inserir a chave de acesso 
+   \  Se você deseja usar seus próprios recursos OpenAI, clique [aqui](/#/settings) para modificar as configurações 
 `,
   },
   Auth: {
@@ -27,7 +27,7 @@ const pt: PartialLocaleType = {
     Return: "Voltar",
     SaasTips: "A configuração é muito complicada, quero usá-la imediatamente",
     TopTips:
-      "🥳 Oferta de Lançamento do Memes AI, desbloqueie os mais recentes grandes modelos agora",
+      " Oferta de Lançamento do Memes AI, desbloqueie os mais recentes grandes modelos agora",
   },
   ChatItem: {
     ChatItemCount: (count: number) => `${count} mensagens`,
@@ -84,7 +84,7 @@ const pt: PartialLocaleType = {
       if (submitKey === String(SubmitKey.Enter)) {
         inputHints += ", Shift + Enter para quebrar linha";
       }
-      return inputHints + ", / para buscar prompts, : para usar comandos";
+      return inputHints + ", / para buscar prompts,: para usar comandos";
     },
     Send: "Enviar",
     Config: {

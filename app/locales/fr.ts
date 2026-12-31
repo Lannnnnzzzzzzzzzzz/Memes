@@ -8,14 +8,14 @@ const fr: PartialLocaleType = {
   WIP: "Prochainement...",
   Error: {
     Unauthorized: isApp
-      ? `😆 La conversation a rencontré quelques problèmes, pas de panique :
-    \\ 1️⃣ Si vous souhaitez commencer sans configuration, [cliquez ici pour démarrer la conversation immédiatement 🚀](${SAAS_CHAT_UTM_URL})
-    \\ 2️⃣ Si vous souhaitez utiliser vos propres ressources OpenAI, cliquez [ici](/#/settings) pour modifier les paramètres ⚙️`
-      : `😆 La conversation a rencontré quelques problèmes, pas de panique :
-    \ 1️⃣ Si vous souhaitez commencer sans configuration, [cliquez ici pour démarrer la conversation immédiatement 🚀](${SAAS_CHAT_UTM_URL})
-    \ 2️⃣ Si vous utilisez une version déployée privée, cliquez [ici](/#/auth) pour entrer la clé d'accès 🔑
-    \ 3️⃣ Si vous souhaitez utiliser vos propres ressources OpenAI, cliquez [ici](/#/settings) pour modifier les paramètres ⚙️
- `,
+      ? `La conversation a rencontré quelques problèmes, pas de panique:
+    \\  Si vous souhaitez commencer sans configuration, [cliquez ici pour démarrer la conversation immédiatement ](${SAAS_CHAT_UTM_URL})
+    \\  Si vous souhaitez utiliser vos propres ressources OpenAI, cliquez [ici](/#/settings) pour modifier les paramètres`
+      : `La conversation a rencontré quelques problèmes, pas de panique:
+    \  Si vous souhaitez commencer sans configuration, [cliquez ici pour démarrer la conversation immédiatement ](${SAAS_CHAT_UTM_URL})
+    \  Si vous utilisez une version déployée privée, cliquez [ici](/#/auth) pour entrer la clé d'accès 
+    \  Si vous souhaitez utiliser vos propres ressources OpenAI, cliquez [ici](/#/settings) pour modifier les paramètres 
+`,
   },
   Auth: {
     Title: "Mot de passe requis",
@@ -28,7 +28,7 @@ const fr: PartialLocaleType = {
     SaasTips:
       "La configuration est trop compliquée, je veux l'utiliser immédiatement",
     TopTips:
-      "🥳 Offre de lancement Memes AI, débloquez les derniers grands modèles",
+      " Offre de lancement Memes AI, débloquez les derniers grands modèles",
   },
   ChatItem: {
     ChatItemCount: (count: number) => `${count} conversations`,
@@ -86,7 +86,7 @@ const fr: PartialLocaleType = {
       if (submitKey === String(SubmitKey.Enter)) {
         inputHints += "，Shift + Enter pour passer à la ligne";
       }
-      return inputHints + "，/ pour compléter, : pour déclencher des commandes";
+      return inputHints + "，/ pour compléter,: pour déclencher des commandes";
     },
     Send: "Envoyer",
     Config: {
@@ -162,7 +162,7 @@ const fr: PartialLocaleType = {
       },
     },
     Lang: {
-      Name: "Language", // ATTENTION: if you wanna add a new translation, please do not translate this value, leave it as `Language`
+      Name: "Language", // ATTENTION: if you wanna add a new translation, please do not translate this value, leave it as`Language`
       All: "Toutes les langues",
     },
     Avatar: "Avatar",
@@ -188,11 +188,11 @@ const fr: PartialLocaleType = {
     },
 
     Update: {
-      Version: (x: string) => `Version actuelle : ${x}`,
+      Version: (x: string) => `Version actuelle: ${x}`,
       IsLatest: "Vous avez la dernière version",
       CheckUpdate: "Vérifier les mises à jour",
       IsChecking: "Vérification des mises à jour en cours...",
-      FoundUpdate: (x: string) => `Nouvelle version trouvée : ${x}`,
+      FoundUpdate: (x: string) => `Nouvelle version trouvée: ${x}`,
       GoToUpdate: "Aller à la mise à jour",
     },
     SendKey: "Touche d'envoi",
@@ -296,7 +296,7 @@ const fr: PartialLocaleType = {
     Usage: {
       Title: "Vérification du solde",
       SubTitle(used: any, total: any) {
-        return `Utilisé ce mois-ci : $${used}, Total d'abonnement : $${total}`;
+        return `Utilisé ce mois-ci: $${used}, Total d'abonnement: $${total}`;
       },
       IsChecking: "Vérification en cours…",
       Check: "Re-vérifier",
@@ -349,7 +349,7 @@ const fr: PartialLocaleType = {
 
         Endpoint: {
           Title: "Adresse de l'interface",
-          SubTitle: "Exemple :",
+          SubTitle: "Exemple:",
         },
 
         ApiVerion: {
@@ -367,7 +367,7 @@ const fr: PartialLocaleType = {
 
         Endpoint: {
           Title: "Adresse de l'interface",
-          SubTitle: "Exemple :",
+          SubTitle: "Exemple:",
         },
 
         ApiVerion: {
@@ -384,7 +384,7 @@ const fr: PartialLocaleType = {
 
         Endpoint: {
           Title: "Adresse de l'interface",
-          SubTitle: "Exemple :",
+          SubTitle: "Exemple:",
         },
 
         ApiVersion: {
@@ -410,7 +410,7 @@ const fr: PartialLocaleType = {
         Endpoint: {
           Title: "Adresse de l'interface",
           SubTitle:
-            "Non pris en charge pour les configurations personnalisées dans .env",
+            "Non pris en charge pour les configurations personnalisées dans.env",
         },
       },
       ByteDance: {
@@ -421,7 +421,7 @@ const fr: PartialLocaleType = {
         },
         Endpoint: {
           Title: "Adresse de l'interface",
-          SubTitle: "Exemple :",
+          SubTitle: "Exemple:",
         },
       },
       Alibaba: {
@@ -432,7 +432,7 @@ const fr: PartialLocaleType = {
         },
         Endpoint: {
           Title: "Adresse de l'interface",
-          SubTitle: "Exemple :",
+          SubTitle: "Exemple:",
         },
       },
       AI302: {
@@ -443,7 +443,7 @@ const fr: PartialLocaleType = {
         },
         Endpoint: {
           Title: "Adresse de l'endpoint",
-          SubTitle: "Exemple :",
+          SubTitle: "Exemple:",
         },
       },
       CustomModel: {
@@ -488,7 +488,7 @@ const fr: PartialLocaleType = {
     Error: "Une erreur est survenue, veuillez réessayer plus tard",
     Prompt: {
       History: (content: string) =>
-        "Voici le résumé de la discussion précédente : " + content,
+        "Voici le résumé de la discussion précédente: " + content,
       Topic:
         "Utilisez quatre à cinq mots pour retourner le sujet succinct de cette phrase, sans explication, sans ponctuation, sans interjections, sans texte superflu, sans gras. Si aucun sujet, retournez simplement « discussion informelle »",
       Summarize:
