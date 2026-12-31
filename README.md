@@ -13,7 +13,7 @@
 ## ✨ Key Features
 
 - **Automated Model Discovery:** Automatically fetches and synchronizes model lists from any configured OpenAI-compatible endpoint with a 5-minute caching layer and built-in fallbacks.
-- **Serverless Web Search Integration:** Seamlessly injects real-time search results (via Exa or Tavily providers) directly into chat contexts with graceful degradation and toast notifications when keys are omitted.
+- **Serverless Web Search Integration:** Seamlessly injects real-time search results (via self-hosted SearXNG, Exa, or Tavily providers, with automatic fallback) directly into chat contexts with graceful degradation and toast notifications when keys are omitted.
 - **Secure Server-Side URL Reader:** Parses and extracts content from linked URLs server-side (up to 3 URLs, 200 KB, 8,000 characters) protected by robust SSRF guards that block private IPs, localhost, and unsafe redirects.
 - **"Memes Bebas" Custom Presets:** Pre-configured with Indonesian localized system prompts and flexible model handling aligned with global and default parameters.
 - **Multi-Endpoint Management:** Configure and switch between multiple API endpoints (name, base URL, API key) dynamically stored locally in your browser.
@@ -78,9 +78,14 @@ Ensure you have **Yarn** and **Node.js** (v18+) installed.
    ```
 
 3. **Configure environment variables:**
-   The only required env is `CODE` (page password). `SEARCH_API_KEY` is
-   required only if you use web search (`SEARCH_PROVIDER=exa|tavily`,
-   default exa). `BASE_URL` / `OPENAI_API_KEY` / `DEFAULT_MODEL` /
+   The only required env is `CODE` (page password). Web search is
+   optional: use self-hosted SearXNG with `SEARCH_PROVIDER=searxng` and
+   `SEARXNG_URL=https://search.ubs.ai.id` (plus optional `SEARXNG_TOKEN`,
+   sent as a Bearer header), or Exa/Tavily with `SEARCH_API_KEY`
+   (`SEARCH_PROVIDER=exa|tavily`, default exa). If SearXNG is primary
+   and `SEARCH_API_KEY` is also set, search falls back to Exa (or Tavily
+   with `SEARCH_FALLBACK_PROVIDER=tavily`) when SearXNG fails.
+   `BASE_URL` / `OPENAI_API_KEY` / `DEFAULT_MODEL` /
    `CUSTOM_MODELS` are optional — API keys and endpoints are configured
    in the in-app Settings and stored locally in your browser
    (multi-endpoint supported). For local dev you can start from the

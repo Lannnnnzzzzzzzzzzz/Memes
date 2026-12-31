@@ -3,9 +3,22 @@ import { lookup } from "dns/promises";
 import { isIP } from "net";
 import { auth } from "../../auth";
 import { ModelProvider } from "@/app/constant";
+import {
+  SearchProvider,
+  SearchResult,
+  buildSearxngUrl,
+  isSearchConfigured,
+  normalizeExaResults,
+  normalizeSearxngResults,
+  normalizeTavilyResults,
+  searchProviderPlan,
+} from "@/app/utils/memes-search";
 
-// Memes: serverless web search (Exa/Tavily) + URL reading with SSRF guard.
-// Env: SEARCH_API_KEY, SEARCH_PROVIDER=exa|tavily (default exa).
+// Memes: serverless web search (SearXNG/Exa/Tavily) + URL reading, SSRF guard.
+// Env: SEARCH_PROVIDER=searxng|exa|tavily (default exa, or searxng when only
+// SEARXNG_URL is set), SEARXNG_URL + optional SEARXNG_TOKEN for self-hosted
+// SearXNG, SEARCH_API_KEY for Exa/Tavily (also the fallback when SearXNG
+// fails; SEARCH_FALLBACK_PROVIDER=tavily picks Tavily instead of Exa).
 export const runtime = "nodejs";
 export const maxDuration = 60;
 
@@ -92,10 +105,32 @@ async function readUrl(raw: string) {
   throw new Error("too many redirects");
 }
 
-async function webSearch(query: string) {
+async function searchWith(
+  provider: SearchProvider,
+  query: string,
+): Promise<SearchResult[]> {
+  if (provider === "searxng") {
+    const base = process.env.SEARXNG_URL?.trim();
+    if (!base) throw new Error("SEARXNG_URL kosong");
+    const token = process.env.SEARXNG_TOKEN?.trim();
+    let res: Response;
+    try {
+      res = await fetch(buildSearxngUrl(base, query), {
+        headers: {
+          accept: "application/json",
+          "user-agent": "Memes/1.0 (+web-search)",
+          ...(token ? { authorization: `Bearer ${token}` } : {}),
+        },
+        signal: AbortSignal.timeout(20000),
+      });
+    } catch (e: any) {
+      throw new Error(`searxng tidak terjangkau (${e.message})`);
+    }
+    if (!res.ok) throw new Error(`searxng tidak terjangkau (HTTP ${res.status})`);
+    return normalizeSearxngResults(await res.json().catch(() => null));
+  }
   const key = process.env.SEARCH_API_KEY;
-  if (!key) return null;
-  const provider = (process.env.SEARCH_PROVIDER || "exa").toLowerCase();
+  if (!key) throw new Error("SEARCH_API_KEY kosong");
   if (provider === "tavily") {
     const res = await fetch("https://api.tavily.com/search", {
       method: "POST",
@@ -104,10 +139,7 @@ async function webSearch(query: string) {
       signal: AbortSignal.timeout(20000),
     });
     if (!res.ok) throw new Error(`tavily HTTP ${res.status}`);
-    const j: any = await res.json();
-    return (j.results ?? []).map((r: any) => ({
-      title: r.title ?? r.url, url: r.url, text: (r.content ?? "").slice(0, 1500),
-    }));
+    return normalizeTavilyResults(await res.json());
   }
   const res = await fetch("https://api.exa.ai/search", {
     method: "POST",
@@ -116,10 +148,25 @@ async function webSearch(query: string) {
     signal: AbortSignal.timeout(20000),
   });
   if (!res.ok) throw new Error(`exa HTTP ${res.status}`);
-  const j: any = await res.json();
-  return (j.results ?? []).map((r: any) => ({
-    title: r.title ?? r.url, url: r.url, text: (r.text ?? "").slice(0, 1500),
-  }));
+  return normalizeExaResults(await res.json());
+}
+
+async function webSearch(query: string): Promise<SearchResult[] | null> {
+  const plan = searchProviderPlan(process.env);
+  if (!plan.length) return null;
+  const errors: string[] = [];
+  for (const provider of plan) {
+    try {
+      const results = await searchWith(provider, query);
+      if (results.length) return results;
+      errors.push(`${provider}: tidak ada hasil`);
+    } catch (e: any) {
+      errors.push(e.message);
+    }
+  }
+  // Every provider answered with zero results: that is a valid empty search.
+  if (errors.every((e) => e.endsWith("tidak ada hasil"))) return [];
+  throw new Error(errors.join("; "));
 }
 
 export async function POST(req: NextRequest) {
@@ -157,5 +204,5 @@ export async function POST(req: NextRequest) {
   const context = parts.length
     ? `Konteks tambahan dari web (gunakan untuk menjawab, cantumkan sumbernya):\n\n${parts.join("\n\n---\n\n")}`
     : "";
-  return NextResponse.json({ context, sources, searchConfigured: !!process.env.SEARCH_API_KEY });
+  return NextResponse.json({ context, sources, searchConfigured: isSearchConfigured(process.env) });
 }

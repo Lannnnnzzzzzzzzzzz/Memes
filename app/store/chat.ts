@@ -492,7 +492,7 @@ export const useChatStore = createPersistStore(
           const { context, searchConfigured, sources } =
             await fetchWebContext(content);
           if (!searchConfigured) {
-            showToast("Search belum dikonfigurasi (SEARCH_API_KEY kosong)");
+            showToast("Search belum dikonfigurasi (SEARXNG_URL / SEARCH_API_KEY kosong)");
           }
           if (sources.length > 0) {
             botMessage.memesSources = sources;
